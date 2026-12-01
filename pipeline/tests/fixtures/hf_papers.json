@@ -1,0 +1,25 @@
+[
+  {
+    "paper": {
+      "id": "2611.01234",
+      "title": "Mixture-of-Recursors: Looping Beats Stacking",
+      "upvotes": 42,
+      "summary": "We revisit depth via recurrence and show that a small looping model matches deeper stacks at a fraction of the compute.",
+      "authors": [{"name": "Ada Lovelace"}, {"name": "Grace Hopper"}],
+      "publishedAt": "2026-11-30T00:00:00.000Z"
+    },
+    "upvotes": 42,
+    "publishedAt": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "paper": {
+      "id": "2611.05678",
+      "title": "Quart: Post-Training Quantization Below 2 Bits",
+      "upvotes": 17,
+      "summary": "A post-training quantization method that keeps 99% of FP16 accuracy at 1.8 bits per weight.",
+      "authors": [{"name": "Alan Turing"}],
+      "publishedAt": "2026-11-30T00:00:00.000Z"
+    },
+    "upvotes": 17
+  }
+]

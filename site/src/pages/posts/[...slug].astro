@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import cfg from "../../../site.config.json";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
+const date = post.data.audio ? post.data.audio.replace(/\.mp3$/, "") : undefined;
+const audioSrc = date ? `${base}audio/${date}.mp3` : undefined;
+const artSrc = date ? `${base}episodes/${date}.png` : undefined;
+const podcastEnabled = cfg.podcast?.enabled !== false;
+---
+
+<Base
+  siteUrl={cfg.siteUrl}
+  title={`${post.data.title} | ${cfg.title}`}
+  tagline={cfg.tagline}
+  description={post.data.description ?? cfg.description}
+  pageTitle={`${post.data.title} | ${cfg.title}`}
+  podcastEnabled={podcastEnabled}
+>
+  <article>
+    <header class="post-header">
+      <time datetime={post.data.pubDate.toISOString()}>
+        {post.data.pubDate.toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          timeZone: "UTC",
+        })}
+      </time>
+      <h1>{post.data.title}</h1>
+    </header>
+
+    {
+      audioSrc && (
+        <div class="player">
+          {artSrc && (
+            <img
+              class="art"
+              src={artSrc}
+              alt={`Episode artwork for ${date}`}
+              width="140"
+              height="140"
+            />
+          )}
+          <div class="controls">
+            <audio controls preload="metadata" src={audioSrc}>
+              Your browser does not support audio playback.
+            </audio>
+            <p class="hint">
+              Episode audio - also available in your podcast app via the{" "}
+              <a href={`${base}podcast.xml`}>RSS feed</a>.
+            </p>
+          </div>
+        </div>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <a class="back-link" href={`${base}`}>&larr; All episodes</a>
+  </article>
+</Base>

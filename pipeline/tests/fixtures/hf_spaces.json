@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ai-town-neo/agent-arcade",
+    "likes": 512,
+    "trendingScore": 51,
+    "sdk": "gradio",
+    "tags": ["agents", "game"]
+  },
+  {
+    "id": "videogen-lab/instant-cut",
+    "likes": 288,
+    "trendingScore": 28,
+    "sdk": "docker",
+    "tags": ["video"]
+  }
+]

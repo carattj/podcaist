@@ -1,0 +1,56 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import cfg from "../../site.config.json";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const base = import.meta.env.BASE_URL;
+const podcastEnabled = cfg.podcast?.enabled !== false;
+
+function fmt(date: Date) {
+  return date.toLocaleDateString("en-US", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+---
+
+<Base
+  siteUrl={cfg.siteUrl}
+  title={cfg.title}
+  tagline={cfg.tagline}
+  description={cfg.description}
+  podcastEnabled={podcastEnabled}
+>
+  <section class="hero">
+    <h1>{cfg.title}</h1>
+    <p>{cfg.tagline}</p>
+    <div class="actions">
+      {podcastEnabled && <a class="btn primary" href={`${base}podcast.xml`}>Subscribe (podcast RSS)</a>}
+      <a class="btn" href={`${base}blog.xml`}>Blog RSS</a>
+    </div>
+  </section>
+
+  <section aria-label="Episodes">
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li>
+            <a class="post-card" href={`${base}posts/${post.id}`}>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {fmt(post.data.pubDate)}
+              </time>
+              <h2>{post.data.title}</h2>
+              {post.data.description && <p>{post.data.description}</p>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

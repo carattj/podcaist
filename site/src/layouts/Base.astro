@@ -1,0 +1,45 @@
+---
+import "../styles/global.css";
+
+const { siteUrl, title, tagline, description } = Astro.props;
+const podcastEnabled = Astro.props.podcastEnabled !== false;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{Astro.props.pageTitle ?? title}</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    {podcastEnabled && <link rel="alternate" type="application/rss+xml" title="Podcast RSS" href={`${base}podcast.xml`} />}
+    <link rel="alternate" type="application/rss+xml" title="Blog RSS" href={`${base}blog.xml`} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={`${base}`}>
+        <img src={`${base}favicon.svg`} alt="" />
+        <span>{title}</span>
+      </a>
+      <nav>
+        {podcastEnabled && <a href={`${base}podcast.xml`}>Podcast RSS</a>}
+        <a href={`${base}blog.xml`}>Blog RSS</a>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <span>{tagline}</span>
+      <span>
+        <a href={`${siteUrl}`}>{siteUrl.replace(/^https?:\/\//, "")}</a>
+      </span>
+    </footer>
+  </body>
+</html>
+

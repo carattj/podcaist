@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Astro
+node_modules/
+site/dist/
+site/.astro/
+
+# Dry-run output
+pipeline/tmp/
+
+# Misc
+.DS_Store
+*.log
+.env

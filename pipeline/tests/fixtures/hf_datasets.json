@@ -1,0 +1,16 @@
+[
+  {
+    "id": "openai/gsm-pro",
+    "likes": 310,
+    "downloads": 54000,
+    "trendingScore": 45,
+    "tags": ["reasoning", "benchmark"]
+  },
+  {
+    "id": "HuggingFaceTB/smoltalk2",
+    "likes": 205,
+    "downloadsAllTime": 123000,
+    "trendingScore": 33,
+    "tags": ["conversational", "sft"]
+  }
+]

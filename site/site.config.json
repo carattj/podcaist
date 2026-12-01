@@ -1,0 +1,22 @@
+{
+  "siteUrl": "https://YOUR-GITHUB-USERNAME.github.io/podcaist",
+  "title": "Podcaist",
+  "tagline": "Daily alchemy of Hugging Face trends, distilled into a short podcast.",
+  "author": "Podcaist",
+  "description": "Every weekday: what is trending on Hugging Face - models, datasets, Spaces and papers - in a 5 minute two-host conversation.",
+  "language": "en-us",
+  "podcast": {
+    "enabled": false,
+    "title": "Podcaist - Hugging Face Daily Trends",
+    "category": "Technology",
+    "explicit": false,
+    "ownerEmail": "podcaist@example.com"
+  },
+  "publish": {
+    "enabled": false
+  },
+  "hosts": {
+    "a": { "name": "Aria", "voice": "en-US-AriaNeural" },
+    "b": { "name": "Miles", "voice": "en-US-GuyNeural" }
+  }
+}

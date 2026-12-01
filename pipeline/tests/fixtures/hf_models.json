@@ -1,0 +1,30 @@
+[
+  {
+    "_id": "651e6a3d3f4c8b1c2d3e4f5a",
+    "id": "meta-llama/Llama-4-13B-Instruct",
+    "likes": 4321,
+    "downloads": 1250000,
+    "trendingScore": 95,
+    "pipeline_tag": "text-generation",
+    "createdAt": "2026-11-28T10:00:00.000Z",
+    "tags": ["text-generation", "llama", "conversational"]
+  },
+  {
+    "_id": "651e6a3d3f4c8b1c2d3e4f5b",
+    "id": "Qwen/Qwen3-VL-72B",
+    "likes": 2210,
+    "downloadsAllTime": 880000,
+    "trendingScore": 88,
+    "pipeline_tag": "image-text-to-text",
+    "createdAt": "2026-11-20T08:30:00.000Z",
+    "tags": ["multimodal", "vision", "qwen"]
+  },
+  {
+    "modelId": "black-forest-labs/FLUX.2-dev",
+    "likes": 1900,
+    "downloads": 40213,
+    "trendingScore": 70,
+    "pipeline_tag": "text-to-image",
+    "tags": ["text-to-image", "diffusion"]
+  }
+]
