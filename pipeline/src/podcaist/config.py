@@ -51,15 +51,10 @@ class Settings:
     podcast_owner_email: str
     hosts: dict[str, dict[str, str]]
     paths: Paths
-    anthropic_key: str | None = field(default=None, repr=False)
     gemini_key: str | None = field(default=None, repr=False)
     podcast_enabled: bool = True
-    claude_model: str = "claude-haiku-4-5"
     gemini_model: str = "gemini-4-hydrogen"
-    tts_engine: str = "edge"
     tts_gemini_model: str = "gemini-3.1-flash-tts-preview"
-    tts_gemini_voice_a: str = "Kore"
-    tts_gemini_voice_b: str = "Puck"
     ffmpeg_bin: str = "ffmpeg"
     ffprobe_bin: str = "ffprobe"
     hf_api_base: str = "https://huggingface.co/api"
@@ -118,14 +113,9 @@ def load(root: Path | None = None) -> Settings:
         podcast_enabled=bool(podcast.get("enabled", True)),
         hosts=hosts,
         paths=paths,
-        anthropic_key=env("ANTHROPIC_API_KEY"),
         gemini_key=env("GEMINI_API_KEY"),
-        claude_model=os.environ.get("PODCAIST_CLAUDE_MODEL", "claude-haiku-4-5"),
         gemini_model=os.environ.get("PODCAIST_GEMINI_MODEL", "gemini-4-hydrogen"),
-        tts_engine=str(tts.get("engine", "edge")).lower(),
         tts_gemini_model=str(tts.get("gemini_model", "gemini-3.1-flash-tts-preview")),
-        tts_gemini_voice_a=str(tts.get("gemini_voice_a", "Kore")),
-        tts_gemini_voice_b=str(tts.get("gemini_voice_b", "Puck")),
         ffmpeg_bin=os.environ.get("FFMPEG_BIN", "ffmpeg"),
         ffprobe_bin=os.environ.get("FFPROBE_BIN", "ffprobe"),
         hf_api_base=os.environ.get("PODCAIST_HF_API_BASE", "https://huggingface.co/api"),

@@ -1,19 +1,15 @@
-"""Synthesize the two-host episode with edge-tts or Gemini TTS, plus ffmpeg.
+"""Synthesize the two-host episode with Gemini TTS and ffmpeg.
 
-Two engines (``site.config.json`` -> ``"tts": {"engine": ...}``):
+Real mode: one multi-speaker Gemini call renders the whole conversation
+("expressive, multi-speaker speech"); the PCM response is encoded by ffmpeg
+to a compact mono mp3 with ID3 tags. Stub mode (dry-runs, offline tests):
+ffmpeg-generated silence chunks.
 
-* ``edge`` (default): one mp3 chunk per dialogue line (voice per speaker),
-  then ffmpeg concatenates and re-encodes to a compact mono mp3 with ID3.
-* ``gemini``: a single multi-speaker TTS call ("expressive, multi-speaker
-  speech", Gemini Flash TTS) returns the whole conversation as PCM; ffmpeg
-  encodes it to the same mp3 format.
-
-Dry-run mode: ffmpeg-generated silence chunks (no network, no TTS).
+Voice names come from ``site.config.json`` -> ``hosts.*.voice``.
 """
 
 from __future__ import annotations
 
-import asyncio
 import base64
 import json
 import re
@@ -82,37 +78,8 @@ def format_duration(seconds: float) -> str:
     return f"{total // 60}:{total % 60:02d}"
 
 
-def _voice_for(settings: Settings, speaker: str) -> str:
-    return settings.hosts[speaker]["voice"]
-
-
 SYNTH_ATTEMPTS = 3
 SYNTH_BACKOFF_BASE = 2.0
-
-
-async def _synth_line(text: str, voice: str, out: Path) -> None:
-    """Synthesize one line, retrying transient service errors.
-
-    edge-tts occasionally drops a connection before any audio arrives
-    (ConnectionClosedBeforeAudio - documented as temporary/rate limiting).
-    A fresh Communicate per attempt opens a fresh connection.
-    """
-    import edge_tts  # lazy: optional dependency in dry-run mode
-
-    last_error: Exception | None = None
-    for attempt in range(1, SYNTH_ATTEMPTS + 1):
-        try:
-            communicate = edge_tts.Communicate(text, voice)
-            await communicate.save(str(out))
-            return
-        except Exception as e:  # noqa: BLE001 - service errors are retryable
-            last_error = e
-            if attempt < SYNTH_ATTEMPTS:
-                print(f"edge-tts attempt {attempt} failed for {voice!r}, retrying: {e}")
-                await asyncio.sleep(SYNTH_BACKOFF_BASE * 2 ** (attempt - 1))
-    raise AudioError(
-        f"edge-tts failed after {SYNTH_ATTEMPTS} attempts for voice {voice!r}: {last_error}"
-    )
 
 
 def _silence_chunk(ffmpeg_bin: str, seconds: float, out: Path) -> None:
@@ -200,13 +167,13 @@ def _gemini_speech_request(settings: Settings, prompt: str) -> tuple[bytes, int]
                         {
                             "speaker": settings.host_a,
                             "voiceConfig": {
-                                "prebuiltVoiceConfig": {"voiceName": settings.tts_gemini_voice_a}
+                                "prebuiltVoiceConfig": {"voiceName": settings.hosts["a"]["voice"]}
                             },
                         },
                         {
                             "speaker": settings.host_b,
                             "voiceConfig": {
-                                "prebuiltVoiceConfig": {"voiceName": settings.tts_gemini_voice_b}
+                                "prebuiltVoiceConfig": {"voiceName": settings.hosts["b"]["voice"]}
                             },
                         },
                     ]
@@ -298,23 +265,21 @@ def synthesize_episode(
     title: str,
     stub: bool = False,
 ) -> dict[str, Any]:
-    """Render the dialogue to an mp3 file. Returns duration metadata."""
+    """Render the dialogue to an mp3 file. Returns duration metadata.
+
+    Real mode uses the Gemini multi-speaker TTS call; stub mode renders
+    ffmpeg-generated silence chunks (offline safe).
+    """
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    if not stub and settings.tts_engine == "gemini":
+    if not stub:
         return _gemini_synth(settings, script, out_path, title)
     with tempfile.TemporaryDirectory(prefix="podcaist-tts-") as tmp:
         tmp_dir = Path(tmp)
         chunks: list[Path] = []
         for i, turn in enumerate(script):
             chunk_path = tmp_dir / f"chunk_{i:03d}.mp3"
-            speaker = turn["speaker"]
-            line = turn["line"]
-            if stub:
-                seconds = len(line.split()) / 2.6 + 0.4
-                _silence_chunk(settings.ffmpeg_bin, seconds, chunk_path)
-            else:
-                voice = _voice_for(settings, speaker)
-                asyncio.run(_synth_line(line, voice, chunk_path))
+            seconds = len(turn["line"].split()) / 2.6 + 0.4
+            _silence_chunk(settings.ffmpeg_bin, seconds, chunk_path)
             chunks.append(chunk_path)
 
         _concat(settings.ffmpeg_bin, chunks, out_path, title, settings.title)

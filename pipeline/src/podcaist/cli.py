@@ -135,24 +135,29 @@ def cmd_generate(settings: Settings, args: argparse.Namespace) -> int:
     )
 
     audio_path = settings.paths.audio / f"{date_str}.mp3"
+    episode_ok = settings.podcast_enabled
     if settings.podcast_enabled:
-        audio_meta = synthesize_audio.synthesize_episode(
-            settings,
-            date_str=date_str,
-            script=pack["script"],
-            out_path=audio_path,
-            title=pack["title"],
-            stub=args.dry_run,
-        )
-        print(f"audio: {audio_path.name} ({audio_meta['bytes'] / 1e6:.1f} MB, {audio_meta['duration']:.0f}s)")
+        try:
+            audio_meta = synthesize_audio.synthesize_episode(
+                settings,
+                date_str=date_str,
+                script=pack["script"],
+                out_path=audio_path,
+                title=pack["title"],
+                stub=args.dry_run,
+            )
+            print(f"audio: {audio_path.name} ({audio_meta['bytes'] / 1e6:.1f} MB, {audio_meta['duration']:.0f}s)")
 
-        art_path = settings.paths.public / "episodes" / f"{date_str}.png"
-        cover_art.render_episode_cover(date_str, art_path)
-        print(f"episode art: {art_path.relative_to(settings.paths.root)}")
-    else:
-        print("podcast disabled - skipping audio and episode art")
+            art_path = settings.paths.public / "episodes" / f"{date_str}.png"
+            cover_art.render_episode_cover(date_str, art_path)
+            print(f"episode art: {art_path.relative_to(settings.paths.root)}")
+        except Exception as e:  # noqa: BLE001 - TTS failure degrades, not dies
+            episode_ok = False
+            print(f"warning: episode synthesis failed ({type(e).__name__}: {e}); publishing the post without the episode")
+            audio_path.unlink(missing_ok=True)
+            (settings.paths.public / "episodes" / f"{date_str}.png").unlink(missing_ok=True)
 
-    post_path = site_posts.write_post(settings, date_str, pack)
+    post_path = site_posts.write_post(settings, date_str, pack, with_audio=episode_ok)
 
     pack_file = settings.paths.data / f"pack-{date_str}.json"
     pack_data = json.loads(pack_file.read_text(encoding="utf-8"))
@@ -207,7 +212,6 @@ def cmd_demo_audio(settings: Settings, args: argparse.Namespace) -> int:
         voice_a=args.voice_a,
         voice_b=args.voice_b,
         stub=args.stub,
-        engine=args.engine,
     )
     print(f"script: {len(script)} turns | voices: {meta['voice_a']} + {meta['voice_b']}")
     print(f"audio: {out_path} ({meta['bytes'] / 1e6:.2f} MB, {meta['duration']:.0f}s)")
@@ -228,9 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     p_demo = sub.add_parser("demo-audio", help="synthesize a dialogue script (voice audition)")
     p_demo.add_argument("--script", help="script file ('-' for stdin; default: pipeline/demo_script.txt)")
     p_demo.add_argument("--out", help="output mp3 path (default: pipeline/tmp/demo.mp3)")
-    p_demo.add_argument("--voice-a", help="override host A voice (e.g. en-US-AvaMultilingualNeural; a Gemini voice name with --engine gemini)")
-    p_demo.add_argument("--voice-b", help="override host B voice (e.g. en-US-BrianMultilingualNeural; a Gemini voice name with --engine gemini)")
-    p_demo.add_argument("--engine", choices=["edge", "gemini"], help="TTS engine for the demo (default: the configured engine)")
+    p_demo.add_argument("--voice-a", help="override host A Gemini voice name (e.g. Kore)")
+    p_demo.add_argument("--voice-b", help="override host B Gemini voice name (e.g. Puck)")
     p_demo.add_argument("--stub", action="store_true", help="silence instead of TTS (offline safe)")
 
     args = parser.parse_args(argv)

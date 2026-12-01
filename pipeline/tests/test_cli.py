@@ -100,6 +100,28 @@ class EndToEndTest(unittest.TestCase):
         posts = list((self.tmp / "site/src/content/posts").glob("2026-11-30-*.md"))
         self.assertEqual(len(posts), 1)
 
+    def test_tts_failure_publishes_post_without_episode(self):
+        # podcast enabled (SITE_CONFIG default) + broken ffmpeg -> synthesis
+        # fails -> resilience: the post still publishes, audioless
+        old = os.environ.get("FFMPEG_BIN")
+        os.environ["FFMPEG_BIN"] = "not-a-real-ffmpeg-xyz"
+        self.addCleanup(os.environ.pop, "FFMPEG_BIN", None)
+        if old is not None:
+            self.addCleanup(os.environ.__setitem__, "FFMPEG_BIN", old)
+        self.assertEqual(cli.main(["generate", "--dry-run", "--date", "2026-11-30"]), 0)
+
+        posts = list((self.tmp / "site/src/content/posts").glob("2026-11-30-*.md"))
+        self.assertEqual(len(posts), 1)
+        post = posts[0].read_text()
+        self.assertNotIn("audio:", post)  # no audio front-matter -> no player, feeds guard
+
+        self.assertFalse((self.tmp / "site/public/audio/2026-11-30.mp3").exists())
+        self.assertFalse((self.tmp / "site/public/episodes/2026-11-30.png").exists())
+        # blog feed still publishes the post; podcast feed has no episode
+        blog = ET.fromstring((self.tmp / "site/public/blog.xml").read_text())
+        self.assertEqual(len(blog.findall("channel/item")), 1)
+        self.assertFalse((self.tmp / "site/public/podcast.xml").exists())
+
 
 class ConfigTest(unittest.TestCase):
     def test_load_reads_site_config_and_env(self):
@@ -110,14 +132,14 @@ class ConfigTest(unittest.TestCase):
         (site / "site.config.json").write_text(json.dumps(SITE_CONFIG))
         old = {
             k: os.environ.get(k)
-            for k in ("PODCAIST_ROOT", "ANTHROPIC_API_KEY")
+            for k in ("PODCAIST_ROOT", "GEMINI_API_KEY")
         }
         os.environ["PODCAIST_ROOT"] = str(tmp)
-        os.environ["ANTHROPIC_API_KEY"] = "sk-test"
+        os.environ["GEMINI_API_KEY"] = "g-test"
         try:
             settings = config.load()
             self.assertEqual(settings.site_url, "https://user.github.io/podcaist")
-            self.assertEqual(settings.anthropic_key, "sk-test")
+            self.assertEqual(settings.gemini_key, "g-test")
             self.assertEqual(settings.paths.root, tmp)
             self.assertEqual(settings.audio_url("2026-11-30"), "https://user.github.io/podcaist/audio/2026-11-30.mp3")
             self.assertEqual(
@@ -150,7 +172,7 @@ class LiteModeTest(unittest.TestCase):
         (site / "site.config.json").write_text(json.dumps(SITE_CONFIG_LITE))
         self.old_root = os.environ.pop("PODCAIST_ROOT", None)
         os.environ["PODCAIST_ROOT"] = str(self.tmp)
-        os.environ.pop("ANTHROPIC_API_KEY", None)
+        os.environ.pop("GEMINI_API_KEY", None)
         self.addCleanup(self._restore_root)
 
     def _restore_root(self):

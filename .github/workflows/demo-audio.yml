@@ -7,14 +7,14 @@ on:
         description: "Dialogue script ('A: ...' / 'B: ...' lines; JSON array also works). Leave empty to use pipeline/demo_script.txt."
         required: false
         default: ""
-      voice_pairs:
-        description: "Voice pairs as 'ShortA=voiceA,ShortB=voiceB', pairs separated by ';'. Empty = 3 default pairs."
+      voice_a:
+        description: "Gemini voice name for host A (empty = the site's configured voice)."
         required: false
         default: ""
-      engine:
-        description: "TTS engine: edge (voice pairs above) or gemini (uses the site's gemini voices; voice_pairs ignored)."
+      voice_b:
+        description: "Gemini voice name for host B (empty = the site's configured voice)."
         required: false
-        default: "edge"
+        default: ""
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   render:
-    name: Render voice-pair comparison
+    name: Render Gemini voice demo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,9 +36,6 @@ jobs:
 
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-
-      - name: List available en-US voices
-        run: uv run --project pipeline edge-tts --list-voices | grep -i "en-US" || true
 
       - name: Resolve script
         env:
@@ -52,61 +49,27 @@ jobs:
             echo "using committed pipeline/demo_script.txt"
           fi
 
-      - name: Render all voice pairs
+      - name: Render Gemini multi-speaker demo
         env:
           SCRIPT: ${{ inputs.script }}
-          VOICE_PAIRS: ${{ inputs.voice_pairs }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           script="pipeline/demo_script.txt"
           [ -n "$SCRIPT" ] && script="pipeline/tmp/input-script.txt"
-          if [ "${{ inputs.engine }}" = "gemini" ]; then
-            echo "=== rendering with the Gemini TTS engine (site voices)"
-            uv run --project pipeline podcaist demo-audio \
-              --script "$script" \
-              --out "pipeline/tmp/demo-gemini.mp3" \
-              --engine gemini
-            echo "pair gemini: OK" >> pipeline/tmp/results.txt
-            exit 0
-          fi
-          pairs="${VOICE_PAIRS:-Aria=en-US-AriaNeural,Guy=en-US-GuyNeural;Jenny=en-US-JennyNeural,Andrew=en-US-AndrewMultilingualNeural;Ava=en-US-AvaMultilingualNeural,Brian=en-US-BrianMultilingualNeural}"
-          IFS=';' read -ra pair_list <<< "$pairs"
-          : > pipeline/tmp/results.txt
-          for pair in "${pair_list[@]}"; do
-            IFS=',' read -ra sides <<< "$pair"
-            a_name="${sides[0]%%=*}"; a_voice="${sides[0]#*=}"
-            b_name="${sides[1]%%=*}"; b_voice="${sides[1]#*=}"
-            name="$(printf '%s-%s' "$a_name" "$b_name" | tr '[:upper:]' '[:lower:]')"
-            echo "=== rendering pair: $name ($a_voice + $b_voice)"
-            if uv run --project pipeline podcaist demo-audio \
-              --script "$script" \
-              --out "pipeline/tmp/demo-${name}.mp3" \
-              --voice-a "$a_voice" --voice-b "$b_voice"; then
-              echo "pair $name: OK" >> pipeline/tmp/results.txt
-            else
-              echo "pair $name: FAILED - see the log above (transient edge-tts errors can be re-run)" >> pipeline/tmp/results.txt
-              echo "::warning::pair $name failed to render"
-            fi
-            sleep 15
-          done
-          rendered=$(ls pipeline/tmp/demo-*.mp3 2>/dev/null | wc -l)
-          echo "rendered ${rendered} of ${#pair_list[@]} pairs"
-          if [ "$rendered" -eq 0 ]; then
-            echo "::error::no voice pairs rendered successfully"
-            exit 1
-          fi
+          args=(--script "$script" --out pipeline/tmp/demo-gemini.mp3)
+          [ -n "${{ inputs.voice_a }}" ] && args+=(--voice-a "${{ inputs.voice_a }}")
+          [ -n "${{ inputs.voice_b }}" ] && args+=(--voice-b "${{ inputs.voice_b }}")
+          uv run --project pipeline podcaist demo-audio "${args[@]}"
 
       - name: Upload audio artifact
         uses: actions/upload-artifact@v4
         with:
           name: demo-audio-${{ github.run_number }}
-          path: |
-            pipeline/tmp/demo-*.mp3
-            pipeline/tmp/results.txt
+          path: pipeline/tmp/demo-gemini.mp3
           if-no-files-found: error
 
       - name: Summary
         run: |
-          echo "### Voice demo rendered" >> $GITHUB_STEP_SUMMARY
-          sed 's/^/- /' pipeline/tmp/results.txt >> $GITHUB_STEP_SUMMARY
-          echo "Download the artifact from the run page and compare back-to-back." >> $GITHUB_STEP_SUMMARY
+          echo "### Gemini voice demo rendered" >> $GITHUB_STEP_SUMMARY
+          echo "Download the artifact from the run page and listen. If the model or voice" >> $GITHUB_STEP_SUMMARY
+          echo "names are rejected, adjust tts.gemini_model / hosts voices in site.config.json." >> $GITHUB_STEP_SUMMARY

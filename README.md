@@ -1,38 +1,34 @@
 # podcaist
 
-A fully autonomous weekday digest of what is trending on Hugging Face: models,
-datasets, Spaces and Daily Papers, published **only on your own GitHub Pages
-website** - daily posts, and (when enabled) a two-host podcast with episode
-artwork. Nothing is sent to external platforms.
+A fully autonomous weekday podcast about what is trending on Hugging Face:
+models, datasets, Spaces and Daily Papers - published **only on your own
+GitHub Pages website** as a daily post with a two-host Gemini TTS episode
+(Kore and Puck), dated cover art and RSS feeds.
 
-The default deployment (`main`) is **keyless and account-free**: the daily post
-is written deterministically from the Hugging Face API data. A free
-`GEMINI_API_KEY` (Google AI Studio) upgrades the writing to Gemini; flipping
-`"podcast": {"enabled": true}` adds the episode audio. Both are config
-changes - no code edits.
+**Ready for execution:** the only two things you provide are your Pages URL
+(`siteUrl` in `site/site.config.json`) and a free `GEMINI_API_KEY`
+([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) - Gemini
+writes the daily digest and dialogue. No key? The run degrades gracefully to
+a deterministic templated digest; nothing else in the pipeline changes.
 
 ```
 cron (Mon-Fri 07:30 UTC)            GitHub Actions
   └─ pipeline/ (Python)
-       fetch HF trends ─► digest ─► post + feeds ─► commit
+       fetch HF trends ─► Gemini digest ─► post + episode + feeds ─► commit
   └─ site/ (Astro) build ─► GitHub Pages
 ```
 
 ## Modes
 
-Independent switches, composable:
+| `GEMINI_API_KEY` | Result |
+| --- | --- |
+| set | **Default:** Gemini-written post + Kore/Puck episode every weekday |
+| unset | Deterministic templated post + loud TTS error (no episode) |
+| Gemini digest fails | Warning + templated fallback - the day still publishes |
+| Gemini TTS fails | Warning + post publishes without the episode |
 
-| Writer (first key present wins) | `podcast.enabled` | Result |
-| --- | --- | --- |
-| none | `false` | **Default:** templated post on Pages |
-| none | `true` | Templated post + TTS episode from the templated script |
-| `GEMINI_API_KEY` (free tier) | `false`/`true` | Gemini-written post (+ episode when podcast on) |
-| `ANTHROPIC_API_KEY` | `false`/`true` | Claude-written post (+ episode when podcast on) |
-
-Missing keys are never an error - the pipeline writes the templated digest.
-The TTS engine is a separate switch (`"tts": {"engine": "edge" | "gemini"}` in
-`site/site.config.json`); edge-tts is the free default, Gemini TTS renders the
-whole two-host conversation in one multi-speaker call.
+The TTS model and voice names live in `site.config.json` (`tts.gemini_model`
+and `hosts.*.voice`).
 
 ## Repository layout
 
@@ -80,10 +76,9 @@ Audition the two-host TTS pipeline without enabling the podcast and without
 touching the site:
 
 ```bash
-uv run podcaist demo-audio                                  # bundled sample, config voices
+uv run podcaist demo-audio                                  # bundled sample, configured voices
 uv run podcaist demo-audio --script myscript.txt            # your own script
-uv run podcaist demo-audio --voice-a en-US-AvaMultilingualNeural --voice-b en-US-BrianMultilingualNeural
-uv run podcaist demo-audio --engine gemini --voice-a Kore --voice-b Puck   # Gemini multi-speaker TTS
+uv run podcaist demo-audio --voice-a Kore --voice-b Puck    # try other Gemini voices
 ```
 
 Script format - each line is `A: ...` or `B: ...` (host names also work;
@@ -96,25 +91,24 @@ have any chatbot produce it, ask:
 > "A: ..." or "B: ...". No stage directions, no emojis, no sound effects.
 
 Or use the **demo-audio** workflow (Actions tab → demo-audio → Run workflow):
-pick the `engine` input, paste a script (or leave empty for the bundled one)
-and it renders - `edge` runs three voice pairs, `gemini` renders the site's
-Gemini voices - into one downloadable artifact. Note: both engines need
-internet access from a connected machine or the GitHub runner; the `--stub`
-flag only checks the plumbing offline.
+paste a script (or leave empty for the bundled one), optionally override the
+voice names, and it renders a Gemini multi-speaker episode into a
+downloadable artifact. Note: TTS needs internet access to Google, so run
+this from a connected machine or the GitHub runner; the `--stub` flag only
+checks the plumbing offline.
 
 ## Environment variables
 
 | Variable | Used by | Required |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Gemini digest + Gemini TTS | optional (free tier; aistudio.google.com/apikey) |
-| `ANTHROPIC_API_KEY` | Claude digest | optional (Gemini wins if both are set) |
-| `PODCAIST_GEMINI_MODEL`, `PODCAIST_CLAUDE_MODEL` | digest | no (defaults in code) |
+| `GEMINI_API_KEY` | Gemini digest (falls back to templated without it) | **yes - the only key** |
+| `PODCAIST_GEMINI_MODEL` | digest | no (default `gemini-4-hydrogen`) |
 | `PODCAIST_ROOT` | local test rigs | no |
 
 ## Design notes
 
-- **No SDK dependencies** - the pipeline talks plain JSON/HTTP (stdlib
-  `urllib`); the only runtime dependency is `edge-tts` (podcast mode).
+- **No SDK dependencies, zero runtime dependencies** - the pipeline talks
+  plain JSON/HTTP (stdlib `urllib`) and shells out to system ffmpeg.
 - **Deterministic artifacts** - front matter and feeds are composed in Python,
   never by the LLM; the LLM (when configured) provides content only, validated
   against a schema. The templated digest adds a "Risers vs yesterday" section

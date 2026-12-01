@@ -49,6 +49,30 @@ class BuildInputTest(unittest.TestCase):
         self.assertIn("TRENDING MODELS", text)
 
 
+class SystemPromptTest(unittest.TestCase):
+    def test_style_guide_and_hosts_present(self):
+        prompt = generate_digest.build_system_prompt(make_settings())
+        for marker in (
+            "DIALOGUE STYLE",
+            "Hey everyone, welcome back.",
+            "deep dive",
+            "You've hit the nail on the head",
+            "So as we wrap things up",
+            "And on that note",
+            "Until next time, keep [relevant verb].",
+            "Aria",
+            "Miles",
+        ):
+            self.assertIn(marker, prompt, f"prompt missing: {marker!r}")
+
+    def test_script_contract_targets_rich_dialogue(self):
+        prompt = generate_digest.build_system_prompt(make_settings())
+        self.assertIn("16-28 objects", prompt)
+        self.assertIn("4-7 minutes", prompt)
+        # written companion stays distinct from the spoken script
+        self.assertIn("not a transcript", prompt)
+
+
 class ExtractJsonTest(unittest.TestCase):
     def test_plain_json(self):
         text = '{"a": 1}'
@@ -151,14 +175,14 @@ class TemplatedPackTest(unittest.TestCase):
         self.assertEqual(generate_digest.risers(trends, {"models": [{"id": "other/y", "likes": 1, "downloads": 1}]}), [])
 
     def test_generate_pack_without_key_is_templated(self):
-        settings = make_settings()  # no anthropic_key
+        settings = make_settings()  # no gemini_key
         pack = generate_digest.generate_pack(settings, self._trends())
         self.assertIn("## Trending models", pack["post_body"])
 
     def test_generate_pack_with_key_uses_llm(self):
         import dataclasses
 
-        settings = dataclasses.replace(make_settings(), anthropic_key="sk-test")
+        settings = dataclasses.replace(make_settings(), gemini_key="g-test")
         trends = self._trends()
 
         def fake_llm(payload):
@@ -170,9 +194,24 @@ class TemplatedPackTest(unittest.TestCase):
     def test_generate_pack_with_key_but_stub_uses_templated(self):
         import dataclasses
 
-        settings = dataclasses.replace(make_settings(), anthropic_key="sk-test")
+        settings = dataclasses.replace(make_settings(), gemini_key="g-test")
         pack = generate_digest.generate_pack(settings, self._trends(), stub=True)
         self.assertIn("## Trending models", pack["post_body"])
+
+    def test_generate_pack_falls_back_on_llm_failure(self):
+        import dataclasses
+
+        settings = dataclasses.replace(make_settings(), gemini_key="g-test")
+
+        def broken_llm(payload):
+            raise RuntimeError("simulated provider outage")
+
+        previous = {"models": [{"id": "m/m", "likes": 4, "downloads": 8, "url": "u"}]}
+        pack = generate_digest.generate_pack(
+            settings, self._trends(), llm_call=broken_llm, previous=previous
+        )
+        self.assertIn("## Trending models", pack["post_body"])
+        self.assertIn("Risers vs yesterday", pack["post_body"])  # templated pack gets the archive context
 
 
 if __name__ == "__main__":

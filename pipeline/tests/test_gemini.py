@@ -43,13 +43,9 @@ class ProviderResolutionTest(unittest.TestCase):
         settings = make_settings(self.tmp)
         self.assertEqual(generate_digest.resolve_provider(settings), "templated")
 
-    def test_gemini_wins_over_claude(self):
-        settings = make_settings(self.tmp, gemini_key="g", anthropic_key="c")
+    def test_gemini_alone(self):
+        settings = make_settings(self.tmp, gemini_key="g")
         self.assertEqual(generate_digest.resolve_provider(settings), "gemini")
-
-    def test_claude_alone(self):
-        settings = make_settings(self.tmp, anthropic_key="c")
-        self.assertEqual(generate_digest.resolve_provider(settings), "claude")
 
     def test_generate_pack_uses_gemini_caller_when_key_set(self):
         settings = make_settings(self.tmp, gemini_key="g")
@@ -150,8 +146,6 @@ class GeminiTtsTest(unittest.TestCase):
             self.tmp,
             gemini_key="k",
             tts_gemini_model="gemini-3.1-flash-tts-preview",
-            tts_gemini_voice_a="Kore",
-            tts_gemini_voice_b="Puck",
         )
         captured = {}
 
@@ -181,13 +175,14 @@ class GeminiTtsTest(unittest.TestCase):
         self.assertEqual(gen["responseModalities"], ["AUDIO"])
         speakers = gen["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]
         self.assertEqual([s["speaker"] for s in speakers], ["Aria", "Miles"])
+        # voice names come from hosts[].voice now
         self.assertEqual(
             [s["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] for s in speakers],
-            ["Kore", "Puck"],
+            ["v-a", "v-b"],
         )
 
     def test_missing_key_fails_loudly(self):
-        settings = make_settings(self.tmp, tts_engine="gemini")
+        settings = make_settings(self.tmp)  # no gemini_key - gemini is the only engine
         with self.assertRaises(synthesize_audio.AudioError) as cm:
             synthesize_audio.synthesize_episode(
                 settings,

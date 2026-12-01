@@ -1,8 +1,9 @@
-"""Generate the daily digest with Claude: blog body and dialogue script.
+"""Generate the daily digest with Gemini: blog body and dialogue script.
 
 The LLM returns strict JSON; Python composes the final markdown post with a
 deterministic front matter (never trust the LLM with YAML).  A deterministic
-templated implementation is used for dry-runs and keyless operation.
+templated implementation is used for dry-runs, keyless operation, and as a
+fallback when the Gemini call fails.
 """
 
 from __future__ import annotations
@@ -14,10 +15,7 @@ from typing import Any, Callable
 from . import http
 from .config import Settings
 
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-ANTHROPIC_VERSION = "2023-06-01"
-MAX_TOKENS = 4096
-TEMPERATURE = 0.7
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class DigestError(RuntimeError):
@@ -69,6 +67,20 @@ STRICT RULES:
 - Use exact repo IDs (e.g. "Qwen/Qwen3-VL-72B") and mark up links in markdown.
 - No emojis. No clickbait. Confident but honest about uncertainty.
 
+DIALOGUE STYLE (applies to the "script" key):
+1. Opening: begin with "Hey everyone, welcome back." and introduce the topic as a deep dive.
+2. Dialog structure: conversational back-and-forth; alternate short, punchy statements with longer explanations; frequent affirmations like "Right," "Exactly," "Absolutely."
+3. Language and tone: informal and accessible; contractions and colloquialisms; enthusiastic, energetic; rhetorical questions to transition ("It's fascinating, isn't it?"); casual phrases like "You know" and "I mean."
+4. Content presentation: introduce source material (papers, models) early; explain complex ideas with analogies ("It's like..."); break ideas into digestible chunks with numbered points or clear transitions.
+5. Interaction between hosts: one host poses questions or expresses confusion, the other explains; validate each other ("You've hit the nail on the head"); build on each other's ideas for a collaborative feel.
+6. Engagement: address the audience directly at times ("So to everyone listening..."); pose thought-provoking questions for them to consider.
+7. Structure and pacing: start with a broad introduction and narrow to specifics; use "So we've established..." to summarize and move to new points; brisk pace with moments of reflection on bigger ideas.
+8. Concluding: signal the wrap-up with "So as we wrap things up..."; pose a final thought-provoking takeaway; transition with "And on that note..."; encourage engagement ("stay curious, keep those questions coming"); sign off consistently with "Until next time, keep [relevant verb]."
+9. Overall flow: begin with the common understanding (or misconception) of a story, bring in the data that challenges or deepens it, discuss implications and broader context, and close with how it affects the listener or the field at large.
+
+Balance informative content with engaging conversation - always friendly and \
+accessible, whatever the complexity.
+
 Return ONLY a JSON object (no markdown fences, no commentary) with keys:
 - "title": string, max 90 chars, engaging but factual (e.g. "Llama-4 dominates, \
 and a 1.8-bit quant shocker")
@@ -78,13 +90,13 @@ heading). 300-500 words. Sections: a short intro; "## Trending models" with a \
 bolded repo id + markdown link + 1-3 sentences each on why it matters; \
 "## Datasets & Spaces" briefly; "## Papers worth reading" with title links and \
 one line each; a short outro inviting listeners back tomorrow. Write for \
-practitioners, not marketers.
-- "script": array of 14-22 objects {{"speaker": "a"|"b", "line": string}}. A \
-natural conversation between {host_a} ("a") and {host_b} ("b") covering the \
-biggest stories: opening banter, the top 3-4 items with specifics, a paper \
-if interesting, quick fire round for the rest, sign-off. 3-5 minutes when \
-read aloud (~450-650 words total). Each line is 1-4 sentences. No sound \
-effects, no stage directions.
+practitioners, not marketers. This is the written companion, not a transcript.
+- "script": array of 16-28 objects {{"speaker": "a"|"b", "line": string}}. A \
+conversation between {host_a} ("a") and {host_b} ("b") following the DIALOGUE \
+STYLE guide above: welcoming deep-dive opening; the top 3-4 items with \
+specifics, a paper if interesting, a quick fire round for the rest; the \
+wrap-up sequence to close. 4-7 minutes when read aloud (~600-950 words total). \
+Each line is 1-4 sentences. No sound effects, no stage directions.
 """
 
 
@@ -156,34 +168,6 @@ def validate_pack(pack: dict[str, Any]) -> dict[str, Any]:
     return pack
 
 
-def call_claude(settings: Settings, user_payload: str) -> str:
-    """Call the Anthropic Messages API and return the text response."""
-    if not settings.anthropic_key:
-        raise DigestError("ANTHROPIC_API_KEY is not set")
-    body = {
-        "model": settings.claude_model,
-        "max_tokens": MAX_TOKENS,
-        "temperature": TEMPERATURE,
-        "system": build_system_prompt(settings),
-        "messages": [{"role": "user", "content": user_payload}],
-    }
-    data = http.json_request(
-        ANTHROPIC_URL,
-        method="POST",
-        headers={
-            "x-api-key": settings.anthropic_key,
-            "anthropic-version": ANTHROPIC_VERSION,
-        },
-        payload=body,
-        timeout=180,
-    )
-    text_parts = [b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"]
-    text = "\n".join(p for p in text_parts if p)
-    if not text:
-        raise DigestError(f"empty response from Claude: {json.dumps(data)[:400]}")
-    return text
-
-
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
@@ -228,11 +212,9 @@ def call_gemini(settings: Settings, user_payload: str) -> str:
 
 
 def resolve_provider(settings: Settings) -> str:
-    """Which writer to use: gemini, claude, or templated (no key)."""
+    """Which writer to use: gemini, or templated (no key)."""
     if settings.gemini_key:
         return "gemini"
-    if settings.anthropic_key:
-        return "claude"
     return "templated"
 
 
@@ -275,8 +257,8 @@ def templated_pack(
 ) -> dict[str, Any]:
     """Deterministic content pack written from the trends data alone.
 
-    Used when no LLM is configured (no ANTHROPIC_API_KEY) and in dry-runs;
-    the exact behavior the lite deployment runs on.
+    Used when no LLM is configured (no GEMINI_API_KEY), in dry-runs, and as
+    the fallback when the Gemini call fails.
     """
     models = trends.get("models", [])
     datasets = trends.get("datasets", [])
@@ -392,21 +374,23 @@ def generate_pack(
 ) -> dict[str, Any]:
     """Produce the validated content pack for today's trends.
 
-    Uses Gemini or Claude when an API key is configured (Gemini wins when
-    both are set; ``stub`` forces the deterministic writer), otherwise falls
-    back to the templated digest - a missing key is never an error.
+    Uses Gemini when an API key is configured (unless ``stub``); if the Gemini
+    call fails for any reason, falls back to the deterministic templated
+    digest so the day still publishes. A missing key is never an error.
     """
     payload = build_input(trends)
     provider = resolve_provider(settings)
     use_llm = provider != "templated" and not stub
     if use_llm:
-        default_caller = (
-            (lambda text: call_gemini(settings, text))
-            if provider == "gemini"
-            else (lambda text: call_claude(settings, text))
-        )
-        caller = llm_call or default_caller
-        pack = extract_json(caller(payload))
+        caller = llm_call or (lambda text: call_gemini(settings, text))
+        try:
+            pack = extract_json(caller(payload))
+        except Exception as e:  # noqa: BLE001 - provider failure degrades, not dies
+            print(
+                f"warning: Gemini digest failed ({type(e).__name__}: {e}); "
+                "using the templated fallback"
+            )
+            pack = templated_pack(settings, trends, previous=previous)
     else:
         pack = templated_pack(settings, trends, previous=previous)
     return validate_pack(pack)

@@ -1,5 +1,5 @@
 {
-  "siteUrl": "https://carattj.github.io/podcaist",
+  "siteUrl": "https://YOUR-GITHUB-USERNAME.github.io/podcaist",
   "title": "Podcaist",
   "tagline": "Daily alchemy of Hugging Face trends, distilled into a short podcast.",
   "author": "Podcaist",
@@ -13,13 +13,10 @@
     "ownerEmail": "podcaist@example.com"
   },
   "tts": {
-    "engine": "edge",
-    "gemini_model": "gemini-3.1-flash-tts-preview",
-    "gemini_voice_a": "Kore",
-    "gemini_voice_b": "Puck"
+    "gemini_model": "gemini-3.1-flash-tts-preview"
   },
   "hosts": {
-    "a": { "name": "Aria", "voice": "en-US-AriaNeural" },
-    "b": { "name": "Miles", "voice": "en-US-GuyNeural" }
+    "a": { "name": "Kore", "voice": "Kore" },
+    "b": { "name": "Puck", "voice": "Puck" }
   }
 }

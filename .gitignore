@@ -18,3 +18,7 @@ pipeline/tmp/
 .DS_Store
 *.log
 .env
+
+# Local reference docs (saved Google AI Studio pages)
+API reference - Gemini API _ Google AI Studio.html
+Getting started - Gemini API _ Google AI Studio.html
