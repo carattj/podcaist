@@ -24,7 +24,13 @@ class AudioError(RuntimeError):
 
 
 def _run(cmd: list[str]) -> None:
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise AudioError(
+            f"{cmd[0]} not found - install ffmpeg (packages ffprobe with it)"
+            " or set FFMPEG_BIN/FFPROBE_BIN"
+        ) from None
     if proc.returncode != 0:
         raise AudioError(
             f"command failed ({proc.returncode}): {' '.join(cmd[:4])}...:\n{proc.stderr[-800:]}"
@@ -32,20 +38,26 @@ def _run(cmd: list[str]) -> None:
 
 
 def probe_duration(ffprobe_bin: str, path: Path) -> float:
-    proc = subprocess.run(
-        [
-            ffprobe_bin,
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=nw=1:nk=1",
-            str(path),
-        ],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        proc = subprocess.run(
+            [
+                ffprobe_bin,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=nw=1:nk=1",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        raise AudioError(
+            f"{ffprobe_bin} not found - install ffmpeg (packages ffprobe with it)"
+            " or set FFPROBE_BIN"
+        ) from None
     if proc.returncode != 0:
         raise AudioError(f"ffprobe failed on {path}: {proc.stderr[-400:]}")
     try:

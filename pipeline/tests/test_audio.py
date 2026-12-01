@@ -77,5 +77,38 @@ class SynthesizeTest(unittest.TestCase):
         self.assertAlmostEqual(duration, 2.0, delta=0.4)
 
 
+class MissingBinaryTest(unittest.TestCase):
+    """A missing ffmpeg/ffprobe must raise a clear AudioError, not a traceback."""
+
+    def setUp(self):
+        import dataclasses
+        import tempfile
+
+        self.dataclasses = dataclasses
+        self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-nobin-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.settings = make_settings(self.tmp)
+
+    def test_missing_ffmpeg_clear_error(self):
+        settings = self.dataclasses.replace(self.settings, ffmpeg_bin="not-a-real-ffmpeg-xyz")
+        with self.assertRaises(synthesize_audio.AudioError) as cm:
+            synthesize_audio.synthesize_episode(
+                settings,
+                date_str="2026-12-02",
+                script=[{"speaker": "a", "line": "hello there"}],
+                out_path=self.tmp / "x.mp3",
+                title="t",
+                stub=True,
+            )
+        self.assertIn("not found", str(cm.exception))
+        self.assertIn("FFMPEG_BIN", str(cm.exception))
+
+    def test_missing_ffprobe_clear_error(self):
+        with self.assertRaises(synthesize_audio.AudioError) as cm:
+            synthesize_audio.probe_duration("not-a-real-ffprobe-xyz", self.tmp / "nope.mp3")
+        self.assertIn("not found", str(cm.exception))
+        self.assertIn("FFPROBE_BIN", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: List available en-US voices
         run: uv run --project pipeline edge-tts --list-voices | grep -i "en-US" || true
 

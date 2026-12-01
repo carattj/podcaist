@@ -38,6 +38,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install ffmpeg (needed by podcast mode)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Run pipeline
         id: gen
         run: uv run --project pipeline podcaist generate
