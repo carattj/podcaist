@@ -6,7 +6,7 @@
   "description": "Every weekday: what is trending on Hugging Face - models, datasets, Spaces and papers - in a 5 minute two-host conversation.",
   "language": "en-us",
   "podcast": {
-    "enabled": false,
+    "enabled": true,
     "title": "Podcaist - Hugging Face Daily Trends",
     "category": "Technology",
     "explicit": false,
@@ -14,7 +14,7 @@
   },
   "tts": {
     "engine": "edge",
-    "gemini_model": "gemini-3.1-flash-tts",
+    "gemini_model": "gemini-3.1-flash-tts-preview",
     "gemini_voice_a": "Kore",
     "gemini_voice_b": "Puck"
   },

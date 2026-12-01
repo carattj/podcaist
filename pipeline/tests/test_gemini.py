@@ -149,7 +149,7 @@ class GeminiTtsTest(unittest.TestCase):
         settings = make_settings(
             self.tmp,
             gemini_key="k",
-            tts_gemini_model="gemini-3.1-flash-tts",
+            tts_gemini_model="gemini-3.1-flash-tts-preview",
             tts_gemini_voice_a="Kore",
             tts_gemini_voice_b="Puck",
         )
@@ -175,7 +175,7 @@ class GeminiTtsTest(unittest.TestCase):
 
         self.assertEqual(pcm, b"\x01\x02")
         self.assertEqual(rate, 16000)
-        self.assertTrue(captured["url"].endswith("/models/gemini-3.1-flash-tts:generateContent"))
+        self.assertTrue(captured["url"].endswith("/models/gemini-3.1-flash-tts-preview:generateContent"))
         body = captured["payload"]
         gen = body["generationConfig"]
         self.assertEqual(gen["responseModalities"], ["AUDIO"])

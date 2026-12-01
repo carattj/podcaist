@@ -57,7 +57,7 @@ class Settings:
     claude_model: str = "claude-haiku-4-5"
     gemini_model: str = "gemini-4-hydrogen"
     tts_engine: str = "edge"
-    tts_gemini_model: str = "gemini-3.1-flash-tts"
+    tts_gemini_model: str = "gemini-3.1-flash-tts-preview"
     tts_gemini_voice_a: str = "Kore"
     tts_gemini_voice_b: str = "Puck"
     ffmpeg_bin: str = "ffmpeg"
@@ -123,7 +123,7 @@ def load(root: Path | None = None) -> Settings:
         claude_model=os.environ.get("PODCAIST_CLAUDE_MODEL", "claude-haiku-4-5"),
         gemini_model=os.environ.get("PODCAIST_GEMINI_MODEL", "gemini-4-hydrogen"),
         tts_engine=str(tts.get("engine", "edge")).lower(),
-        tts_gemini_model=str(tts.get("gemini_model", "gemini-3.1-flash-tts")),
+        tts_gemini_model=str(tts.get("gemini_model", "gemini-3.1-flash-tts-preview")),
         tts_gemini_voice_a=str(tts.get("gemini_voice_a", "Kore")),
         tts_gemini_voice_b=str(tts.get("gemini_voice_b", "Puck")),
         ffmpeg_bin=os.environ.get("FFMPEG_BIN", "ffmpeg"),
