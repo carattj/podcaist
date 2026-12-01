@@ -1,12 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import { base } from "../lib/base";
 import cfg from "../../site.config.json";
 
 const posts = (await getCollection("posts")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-const base = import.meta.env.BASE_URL;
 const podcastEnabled = cfg.podcast?.enabled !== false;
 
 function fmt(date: Date) {
