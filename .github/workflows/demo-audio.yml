@@ -11,6 +11,10 @@ on:
         description: "Voice pairs as 'ShortA=voiceA,ShortB=voiceB', pairs separated by ';'. Empty = 3 default pairs."
         required: false
         default: ""
+      engine:
+        description: "TTS engine: edge (voice pairs above) or gemini (uses the site's gemini voices; voice_pairs ignored)."
+        required: false
+        default: "edge"
 
 permissions:
   contents: read
@@ -52,9 +56,19 @@ jobs:
         env:
           SCRIPT: ${{ inputs.script }}
           VOICE_PAIRS: ${{ inputs.voice_pairs }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           script="pipeline/demo_script.txt"
           [ -n "$SCRIPT" ] && script="pipeline/tmp/input-script.txt"
+          if [ "${{ inputs.engine }}" = "gemini" ]; then
+            echo "=== rendering with the Gemini TTS engine (site voices)"
+            uv run --project pipeline podcaist demo-audio \
+              --script "$script" \
+              --out "pipeline/tmp/demo-gemini.mp3" \
+              --engine gemini
+            echo "pair gemini: OK" >> pipeline/tmp/results.txt
+            exit 0
+          fi
           pairs="${VOICE_PAIRS:-Aria=en-US-AriaNeural,Guy=en-US-GuyNeural;Jenny=en-US-JennyNeural,Andrew=en-US-AndrewMultilingualNeural;Ava=en-US-AvaMultilingualNeural,Brian=en-US-BrianMultilingualNeural}"
           IFS=';' read -ra pair_list <<< "$pairs"
           : > pipeline/tmp/results.txt

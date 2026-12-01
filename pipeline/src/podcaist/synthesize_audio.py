@@ -1,22 +1,33 @@
-"""Synthesize the two-host episode with edge-tts and ffmpeg.
+"""Synthesize the two-host episode with edge-tts or Gemini TTS, plus ffmpeg.
 
-Real mode: one mp3 chunk per dialogue line (voice per speaker), then ffmpeg
-concatenates and re-encodes to a compact mono mp3 with ID3 tags.
+Two engines (``site.config.json`` -> ``"tts": {"engine": ...}``):
+
+* ``edge`` (default): one mp3 chunk per dialogue line (voice per speaker),
+  then ffmpeg concatenates and re-encodes to a compact mono mp3 with ID3.
+* ``gemini``: a single multi-speaker TTS call ("expressive, multi-speaker
+  speech", Gemini Flash TTS) returns the whole conversation as PCM; ffmpeg
+  encodes it to the same mp3 format.
+
 Dry-run mode: ffmpeg-generated silence chunks (no network, no TTS).
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
 
+from . import http
 from .config import Settings
 
 AUDIO_BITRATE = "64k"
 AUDIO_RATE = 44100
+GEMINI_TTS_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class AudioError(RuntimeError):
@@ -165,6 +176,119 @@ def _concat(ffmpeg_bin: str, chunks: list[Path], out: Path, title: str, artist: 
         list_path.unlink(missing_ok=True)
 
 
+def _gemini_tts_prompt(settings: Settings, script: list[dict[str, Any]]) -> str:
+    lines = [
+        f"{settings.host_a if t['speaker'] == 'a' else settings.host_b}: {t['line']}"
+        for t in script
+    ]
+    return (
+        "TTS the following conversation between two podcast hosts, "
+        f"{settings.host_a} and {settings.host_b}, as natural spoken audio:\n\n"
+        + "\n".join(lines)
+    )
+
+
+def _gemini_speech_request(settings: Settings, prompt: str) -> tuple[bytes, int]:
+    """One multi-speaker TTS call; returns (pcm_bytes, sample_rate)."""
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "multiSpeakerVoiceConfig": {
+                    "speakerVoiceConfigs": [
+                        {
+                            "speaker": settings.host_a,
+                            "voiceConfig": {
+                                "prebuiltVoiceConfig": {"voiceName": settings.tts_gemini_voice_a}
+                            },
+                        },
+                        {
+                            "speaker": settings.host_b,
+                            "voiceConfig": {
+                                "prebuiltVoiceConfig": {"voiceName": settings.tts_gemini_voice_b}
+                            },
+                        },
+                    ]
+                }
+            },
+        },
+    }
+    data = http.json_request(
+        f"{GEMINI_TTS_BASE}/models/{settings.tts_gemini_model}:generateContent",
+        method="POST",
+        headers={"x-goog-api-key": settings.gemini_key or ""},
+        payload=body,
+        timeout=300,
+    )
+    inline: dict[str, Any] | None = None
+    for candidate in data.get("candidates") or []:
+        for part in (candidate.get("content") or {}).get("parts") or []:
+            if isinstance(part, dict) and part.get("inlineData"):
+                inline = part["inlineData"]
+    if not inline or not inline.get("data"):
+        raise AudioError(f"no audio in Gemini TTS response: {json.dumps(data)[:300]}")
+    mime = inline.get("mimeType", "audio/L16;codec=pcm;rate=24000")
+    rate_match = re.search(r"rate=(\d+)", mime)
+    rate = int(rate_match.group(1)) if rate_match else 24000
+    return base64.b64decode(inline["data"]), rate
+
+
+def _encode_pcm(settings: Settings, pcm: bytes, rate: int, out_path: Path, title: str) -> None:
+    with tempfile.NamedTemporaryFile(suffix=".pcm", delete=False) as f:
+        f.write(pcm)
+        pcm_path = Path(f.name)
+    try:
+        _run(
+            [
+                settings.ffmpeg_bin,
+                "-f", "s16le",
+                "-ar", str(rate),
+                "-ac", "1",
+                "-i", str(pcm_path),
+                "-ar", str(AUDIO_RATE),
+                "-ac", "1",
+                "-c:a", "libmp3lame",
+                "-b:a", AUDIO_BITRATE,
+                "-metadata", f"title={title}",
+                "-metadata", f"artist={settings.title}",
+                "-id3v2_version", "3",
+                str(out_path),
+                "-y",
+            ]
+        )
+    finally:
+        pcm_path.unlink(missing_ok=True)
+
+
+def _gemini_synth(
+    settings: Settings,
+    script: list[dict[str, Any]],
+    out_path: Path,
+    title: str,
+) -> dict[str, Any]:
+    if not settings.gemini_key:
+        raise AudioError('tts engine "gemini" selected but GEMINI_API_KEY is not set')
+    prompt = _gemini_tts_prompt(settings, script)
+    last_error: Exception | None = None
+    for attempt in range(1, SYNTH_ATTEMPTS + 1):
+        try:
+            pcm, rate = _gemini_speech_request(settings, prompt)
+            _encode_pcm(settings, pcm, rate, out_path, title)
+            duration = probe_duration(settings.ffprobe_bin, out_path)
+            return {"file": out_path, "bytes": out_path.stat().st_size, "duration": duration}
+        except Exception as e:  # noqa: BLE001 - transient service errors are retryable
+            last_error = e
+            if attempt < SYNTH_ATTEMPTS:
+                print(f"Gemini TTS attempt {attempt} failed, retrying: {e}")
+                import time
+
+                time.sleep(SYNTH_BACKOFF_BASE * 2 ** (attempt - 1))
+    raise AudioError(
+        f"Gemini TTS failed after {SYNTH_ATTEMPTS} attempts: {last_error}"
+    )
+
+
 def synthesize_episode(
     settings: Settings,
     *,
@@ -176,6 +300,8 @@ def synthesize_episode(
 ) -> dict[str, Any]:
     """Render the dialogue to an mp3 file. Returns duration metadata."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    if not stub and settings.tts_engine == "gemini":
+        return _gemini_synth(settings, script, out_path, title)
     with tempfile.TemporaryDirectory(prefix="podcaist-tts-") as tmp:
         tmp_dir = Path(tmp)
         chunks: list[Path] = []

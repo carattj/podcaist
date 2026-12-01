@@ -52,18 +52,14 @@ class Settings:
     hosts: dict[str, dict[str, str]]
     paths: Paths
     anthropic_key: str | None = field(default=None, repr=False)
+    gemini_key: str | None = field(default=None, repr=False)
     podcast_enabled: bool = True
-    publish_enabled: bool = True
-    bluesky_identifier: str | None = field(default=None, repr=False)
-    bluesky_app_password: str | None = field(default=None, repr=False)
-    google_client_id: str | None = field(default=None, repr=False)
-    google_client_secret: str | None = field(default=None, repr=False)
-    youtube_refresh_token: str | None = field(default=None, repr=False)
-    linkedin_access_token: str | None = field(default=None, repr=False)
-    linkedin_author_urn: str | None = field(default=None, repr=False)
-    telegram_bot_token: str | None = field(default=None, repr=False)
-    telegram_chat: str | None = field(default=None, repr=False)
     claude_model: str = "claude-haiku-4-5"
+    gemini_model: str = "gemini-4-hydrogen"
+    tts_engine: str = "edge"
+    tts_gemini_model: str = "gemini-3.1-flash-tts"
+    tts_gemini_voice_a: str = "Kore"
+    tts_gemini_voice_b: str = "Puck"
     ffmpeg_bin: str = "ffmpeg"
     ffprobe_bin: str = "ffprobe"
     hf_api_base: str = "https://huggingface.co/api"
@@ -102,6 +98,7 @@ def load(root: Path | None = None) -> Settings:
 
     podcast = raw.get("podcast", {})
     hosts = raw.get("hosts", {})
+    tts = raw.get("tts", {})
 
     def env(name: str) -> str | None:
         value = os.environ.get(name)
@@ -121,25 +118,15 @@ def load(root: Path | None = None) -> Settings:
         podcast_enabled=bool(podcast.get("enabled", True)),
         hosts=hosts,
         paths=paths,
-        publish_enabled=bool(raw.get("publish", {}).get("enabled", True)),
         anthropic_key=env("ANTHROPIC_API_KEY"),
-        bluesky_identifier=env("BLUESKY_IDENTIFIER"),
-        bluesky_app_password=env("BLUESKY_APP_PASSWORD"),
-        google_client_id=env("GOOGLE_CLIENT_ID"),
-        google_client_secret=env("GOOGLE_CLIENT_SECRET"),
-        youtube_refresh_token=env("YOUTUBE_REFRESH_TOKEN"),
-        linkedin_access_token=env("LINKEDIN_ACCESS_TOKEN"),
-        linkedin_author_urn=env("LINKEDIN_AUTHOR_URN"),
-        telegram_bot_token=env("TELEGRAM_BOT_TOKEN"),
-        telegram_chat=env("TELEGRAM_CHAT"),
+        gemini_key=env("GEMINI_API_KEY"),
         claude_model=os.environ.get("PODCAIST_CLAUDE_MODEL", "claude-haiku-4-5"),
+        gemini_model=os.environ.get("PODCAIST_GEMINI_MODEL", "gemini-4-hydrogen"),
+        tts_engine=str(tts.get("engine", "edge")).lower(),
+        tts_gemini_model=str(tts.get("gemini_model", "gemini-3.1-flash-tts")),
+        tts_gemini_voice_a=str(tts.get("gemini_voice_a", "Kore")),
+        tts_gemini_voice_b=str(tts.get("gemini_voice_b", "Puck")),
         ffmpeg_bin=os.environ.get("FFMPEG_BIN", "ffmpeg"),
         ffprobe_bin=os.environ.get("FFPROBE_BIN", "ffprobe"),
         hf_api_base=os.environ.get("PODCAIST_HF_API_BASE", "https://huggingface.co/api"),
     )
-
-
-def require_secrets(settings: Settings, *names: str) -> None:
-    missing = [n for n in names if not getattr(settings, n, None)]
-    if missing:
-        raise ConfigError("missing secrets: " + ", ".join(missing))

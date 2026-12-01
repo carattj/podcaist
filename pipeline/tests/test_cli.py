@@ -30,14 +30,9 @@ SITE_CONFIG_LITE = {
     "hosts": {"a": {"name": "Aria", "voice": "v-a"}, "b": {"name": "Miles", "voice": "v-b"}},
 }
 
-SITE_CONFIG_PUB_OFF = {
-    **SITE_CONFIG_LITE,
-    "publish": {"enabled": False},
-}
-
 
 class EndToEndTest(unittest.TestCase):
-    """Offline dry-run: generate -> idempotency -> publish skip -> rss."""
+    """Offline dry-run: generate -> idempotency -> artifacts."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-e2e-"))
@@ -105,20 +100,6 @@ class EndToEndTest(unittest.TestCase):
         posts = list((self.tmp / "site/src/content/posts").glob("2026-11-30-*.md"))
         self.assertEqual(len(posts), 1)
 
-    def test_publish_without_secrets_is_all_skip(self):
-        for var in ("BLUESKY_IDENTIFIER", "BLUESKY_APP_PASSWORD", "GOOGLE_CLIENT_ID",
-                    "GOOGLE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN",
-                    "LINKEDIN_ACCESS_TOKEN", "LINKEDIN_AUTHOR_URN",
-                    "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT"):
-            os.environ.pop(var, None)
-        self.assertEqual(cli.main(["generate", "--dry-run", "--date", "2026-11-30"]), 0)
-        rc = cli.main(["publish", "--date", "2026-11-30"])
-        self.assertEqual(rc, 0)  # nothing configured -> all SKIP, not failure
-
-    def test_publish_without_pack_fails(self):
-        rc = cli.main(["publish", "--date", "2026-11-30"])
-        self.assertEqual(rc, 1)
-
 
 class ConfigTest(unittest.TestCase):
     def test_load_reads_site_config_and_env(self):
@@ -129,21 +110,14 @@ class ConfigTest(unittest.TestCase):
         (site / "site.config.json").write_text(json.dumps(SITE_CONFIG))
         old = {
             k: os.environ.get(k)
-            for k in ("PODCAIST_ROOT", "ANTHROPIC_API_KEY", "BLUESKY_IDENTIFIER",
-                      "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT")
+            for k in ("PODCAIST_ROOT", "ANTHROPIC_API_KEY")
         }
         os.environ["PODCAIST_ROOT"] = str(tmp)
         os.environ["ANTHROPIC_API_KEY"] = "sk-test"
-        os.environ["BLUESKY_IDENTIFIER"] = "me.bsky.social"
-        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
-        os.environ["TELEGRAM_CHAT"] = "@podcaist"
         try:
             settings = config.load()
             self.assertEqual(settings.site_url, "https://user.github.io/podcaist")
             self.assertEqual(settings.anthropic_key, "sk-test")
-            self.assertEqual(settings.bluesky_identifier, "me.bsky.social")
-            self.assertEqual(settings.telegram_bot_token, "123:abc")
-            self.assertEqual(settings.telegram_chat, "@podcaist")
             self.assertEqual(settings.paths.root, tmp)
             self.assertEqual(settings.audio_url("2026-11-30"), "https://user.github.io/podcaist/audio/2026-11-30.mp3")
             self.assertEqual(
@@ -176,21 +150,10 @@ class LiteModeTest(unittest.TestCase):
         (site / "site.config.json").write_text(json.dumps(SITE_CONFIG_LITE))
         self.old_root = os.environ.pop("PODCAIST_ROOT", None)
         os.environ["PODCAIST_ROOT"] = str(self.tmp)
-        for var in ("ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT"):
-            os.environ.pop(var, None)
-        self._saved_telegram = {
-            k: os.environ.get(k) for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT")
-        }
-        self.addCleanup(self._restore_telegram)
+        os.environ.pop("ANTHROPIC_API_KEY", None)
+        self.addCleanup(self._restore_root)
 
-    def _restore_telegram(self):
-        for key, value in self._saved_telegram.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
-
-    def tearDown(self):
+    def _restore_root(self):
         if self.old_root is None:
             os.environ.pop("PODCAIST_ROOT", None)
         else:
@@ -216,67 +179,11 @@ class LiteModeTest(unittest.TestCase):
         self.assertEqual(len(root.findall("channel/item")), 1)
 
         self.assertTrue((self.tmp / "pipeline/data/trends-2026-11-30.json").exists())
-        self.assertTrue((self.tmp / "pipeline/data/pack-2026-11-30.json").exists())
-
-    def test_lite_publish_all_skip_without_secrets(self):
-        self.assertEqual(cli.main(["generate", "--dry-run", "--date", "2026-11-30"]), 0)
-        rc = cli.main(["publish", "--date", "2026-11-30"])
-        self.assertEqual(rc, 0)  # telegram gating no longer requires audio
-
-    def test_lite_publish_telegram_attempts_dm(self):
-        self.assertEqual(cli.main(["generate", "--dry-run", "--date", "2026-11-30"]), 0)
-        os.environ["TELEGRAM_BOT_TOKEN"] = "123:fake"
-        os.environ["TELEGRAM_CHAT"] = "555000111"
-        rc = cli.main(["publish", "--date", "2026-11-30"])
-        # offline sandbox: the DM is attempted (network error) -> FAIL -> rc 1
-        self.assertEqual(rc, 1)
-
-
-class PublishDisabledTest(unittest.TestCase):
-    """publish.enabled=false: post-only mode, no platform is ever attempted."""
-
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-puboff-"))
-        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        site = self.tmp / "site"
-        (site / "src" / "content" / "posts").mkdir(parents=True)
-        (site / "public" / "audio").mkdir(parents=True)
-        (site / "site.config.json").write_text(json.dumps(SITE_CONFIG_PUB_OFF))
-        self.old_root = os.environ.pop("PODCAIST_ROOT", None)
-        os.environ["PODCAIST_ROOT"] = str(self.tmp)
-        self._saved = {k: os.environ.get(k) for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT", "ANTHROPIC_API_KEY")}
-        os.environ["TELEGRAM_BOT_TOKEN"] = "123:fake"  # configured but must be ignored
-        os.environ["TELEGRAM_CHAT"] = "555000111"
-        os.environ.pop("ANTHROPIC_API_KEY", None)
-        self.addCleanup(self._restore)
-
-    def _restore(self):
-        for key, value in self._saved.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
-        if self.old_root is None:
-            os.environ.pop("PODCAIST_ROOT", None)
-        else:
-            os.environ["PODCAIST_ROOT"] = self.old_root
-
-    def test_publish_disabled_needs_no_pack(self):
-        # no generate ran - no pack, no post - disabled publish still exits 0
-        self.assertEqual(cli.main(["publish", "--date", "2026-11-30"]), 0)
-
-    def test_publish_disabled_ignores_secrets(self):
-        # Telegram secrets are set but the flag is off: no attempt is made.
-        # (Offline, an attempted send would FAIL and return 1.)
-        self.assertEqual(cli.main(["publish", "--date", "2026-11-30"]), 0)
-
-    def test_publish_enabled_still_attempts(self):
-        cfg_path = self.tmp / "site" / "site.config.json"
-        cfg = json.loads(cfg_path.read_text())
-        cfg["publish"] = {"enabled": True}
-        cfg_path.write_text(json.dumps(cfg))
-        # enabled + no content pack -> error path returns 1 (the flag gate passed)
-        self.assertEqual(cli.main(["publish", "--date", "2026-11-30"]), 1)
+        pack = json.loads((self.tmp / "pipeline/data/pack-2026-11-30.json").read_text())
+        self.assertEqual(pack["date"], "2026-11-30")
+        self.assertTrue(pack["post_url_slug"])
+        self.assertNotIn("social_short", pack)
+        self.assertNotIn("social_long", pack)
 
 
 if __name__ == "__main__":

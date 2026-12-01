@@ -19,15 +19,12 @@ permissions:
 
 env:
   ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
 jobs:
   generate:
     name: Generate daily post
     if: github.event_name != 'push'
-    outputs:
-      episode: ${{ steps.gen.outputs.episode }}
-      slug: ${{ steps.gen.outputs.slug }}
-      title: ${{ steps.gen.outputs.title }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -98,38 +95,3 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  publish:
-    name: Publish to social platforms
-    needs: [generate, deploy]
-    if: ${{ needs.generate.outputs.episode != '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.12"
-
-      - name: Publish (Telegram / Bluesky / YouTube / LinkedIn)
-        id: pub
-        continue-on-error: true
-        env:
-          BLUESKY_IDENTIFIER: ${{ secrets.BLUESKY_IDENTIFIER }}
-          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
-        run: uv run --project pipeline podcaist publish
-
-      - name: Publish summary
-        if: always()
-        run: |
-          echo "### Post ${{ needs.generate.outputs.episode }} generated and deployed" >> $GITHUB_STEP_SUMMARY
-          echo "- Episode: ${{ needs.generate.outputs.title }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Publish step outcome: ${{ steps.pub.outcome }} (see job log for per-platform SKIP/FAIL details)" >> $GITHUB_STEP_SUMMARY

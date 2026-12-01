@@ -2,12 +2,8 @@
 
 Renders the show motif (gradient + audio waveform) with the episode date in a
 hand-embedded 5x7 pixel font.  Output is deterministic: the same date always
-produces identical bytes.
-
-Two outputs:
-  * square episode cover 1400x1400  -> site/public/episodes/{date}.png
-  * YouTube banner 1280x720         -> generated on demand for video frame
-                                       and thumbnail
+produces identical bytes.  The square 1400x1400 PNG goes to
+``site/public/episodes/{date}.png`` (RSS episode art + post page).
 """
 
 from __future__ import annotations
@@ -45,13 +41,6 @@ SQ_CENTER = int(SQ_SIZE * 0.45)
 SQ_MAX_HALF = int(SQ_SIZE * 0.34)
 SQ_TEXT_SCALE = 14
 SQ_TEXT_Y = 1180
-
-YT_W, YT_H = 1280, 720
-YT_BARS = 18
-YT_CENTER = int(YT_H * 0.42)
-YT_MAX_HALF = int(YT_H * 0.30)
-YT_TEXT_SCALE = 6
-YT_TEXT_Y = 550
 
 
 class CoverArtError(RuntimeError):
@@ -221,21 +210,4 @@ def render_episode_cover(date_str: str, out_path: Path) -> Path:
         max_half=SQ_MAX_HALF,
     )
     _write_png(Path(out_path), pixels, SQ_SIZE, SQ_SIZE)
-    return Path(out_path)
-
-
-def render_youtube_banner(date_str: str, out_path: Path) -> Path:
-    """1280x720 banner used as video frame and thumbnail."""
-    _validate_date(date_str)
-    pixels = _render(
-        YT_W,
-        YT_H,
-        text=date_str,
-        text_scale=YT_TEXT_SCALE,
-        text_y=YT_TEXT_Y,
-        n_bars=YT_BARS,
-        center=YT_CENTER,
-        max_half=YT_MAX_HALF,
-    )
-    _write_png(Path(out_path), pixels, YT_W, YT_H)
     return Path(out_path)

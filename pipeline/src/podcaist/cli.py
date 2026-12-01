@@ -1,10 +1,9 @@
 """Command line orchestration for the podcaist pipeline.
 
 Commands:
-  generate [--date YYYY-MM-DD] [--dry-run]   run the full daily pipeline
-  publish  [--date YYYY-MM-DD]                post to Bluesky/YouTube/LinkedIn
-  rss                                         regenerate feeds from repo state
-  auth-youtube                                one-time OAuth helper
+  generate   [--date YYYY-MM-DD] [--dry-run]   run the full daily pipeline
+  rss                                          regenerate feeds from repo state
+  demo-audio [--script F] [--voice-a/--voice-b]  synthesize a script for voice auditioning
 """
 
 from __future__ import annotations
@@ -114,7 +113,8 @@ def cmd_generate(settings: Settings, args: argparse.Namespace) -> int:
 
     previous = _load_previous_trends(settings, day)
     pack = generate_digest.generate_pack(settings, trends, stub=args.dry_run, previous=previous)
-    print(f"digest: {'templated' if settings.anthropic_key is None or args.dry_run else 'claude'}")
+    provider = generate_digest.resolve_provider(settings) if not args.dry_run else "templated"
+    print(f"digest: {provider}")
 
     settings.paths.ensure()
     (settings.paths.data / f"trends-{date_str}.json").write_text(
@@ -126,8 +126,6 @@ def cmd_generate(settings: Settings, args: argparse.Namespace) -> int:
                 "date": date_str,
                 "title": pack["title"],
                 "description": pack["description"],
-                "social_short": pack["social_short"],
-                "social_long": pack["social_long"],
                 "post_url_slug": None,  # filled below
             },
             indent=2,
@@ -170,112 +168,10 @@ def cmd_generate(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
-def _publish_one(label: str, enabled: bool, fn) -> str:
-    if not enabled:
-        return "SKIP"
-    try:
-        url = fn()
-        return f"OK ({url})"
-    except Exception as e:
-        print(f"  error: {type(e).__name__}: {e}", file=sys.stderr)
-        return "FAIL"
-
-
-def cmd_publish(settings: Settings, args: argparse.Namespace) -> int:
-    if not settings.publish_enabled:
-        print("publishing disabled - post-only mode")
-        return 0
-
-    from . import publish_bluesky, publish_linkedin, publish_telegram, publish_youtube
-
-    day = _parse_date(args.date)
-    date_str = day.isoformat()
-    pack_file = settings.paths.data / f"pack-{date_str}.json"
-    if not pack_file.exists():
-        print(f"no content pack for {date_str} - run generate first", file=sys.stderr)
-        return 1
-    pack = json.loads(pack_file.read_text(encoding="utf-8"))
-
-    slug = pack.get("post_url_slug") or site_posts.find_post(settings, date_str)
-    if slug is None:
-        print(f"no post found for {date_str}", file=sys.stderr)
-        return 1
-    link = settings.post_url(slug if isinstance(slug, str) else slug.stem)
-
-    audio_path = settings.paths.audio / f"{date_str}.mp3"
-    has_audio = audio_path.exists()
-
-    def _telegram() -> str:
-        if has_audio:
-            return publish_telegram.publish(
-                settings,
-                title=pack["title"],
-                performer=settings.podcast_title,
-                caption=publish_telegram.build_caption(
-                    pack["title"], pack["social_long"], link
-                ),
-                audio_path=audio_path,
-                art_path=settings.paths.public / "episodes" / f"{date_str}.png",
-            )
-        return publish_telegram.send_message(
-            settings,
-            publish_telegram.build_caption(pack["title"], pack["social_long"], link),
-        )
-
-    results = {
-        "bluesky": _publish_one(
-            "Bluesky",
-            bool(settings.bluesky_identifier and settings.bluesky_app_password),
-            lambda: publish_bluesky.publish(settings, pack["social_short"], link),
-        ),
-        "youtube": _publish_one(
-            "YouTube",
-            bool(
-                settings.google_client_id
-                and settings.google_client_secret
-                and settings.youtube_refresh_token
-                and has_audio
-            ),
-            lambda: publish_youtube.publish(
-                settings,
-                title=pack["title"],
-                description=pack["social_long"] + f"\n\n{link}",
-                audio_path=audio_path,
-                date_str=date_str,
-            ),
-        ),
-        "linkedin": _publish_one(
-            "LinkedIn",
-            bool(settings.linkedin_access_token and settings.linkedin_author_urn),
-            lambda: publish_linkedin.publish(settings, pack["social_long"], link),
-        ),
-        "telegram": _publish_one(
-            "Telegram",
-            bool(settings.telegram_bot_token and settings.telegram_chat),
-            _telegram,
-        ),
-    }
-    for name, result in results.items():
-        print(f"{name}: {result}")
-
-    if "FAIL" in results.values():
-        return 1
-    return 0
-
-
 def cmd_rss(settings: Settings, args: argparse.Namespace) -> int:
     podcast, blog, n = podcast_rss.write_feeds(settings)
     feeds = blog.name if podcast is None else f"{podcast.name}, {blog.name}"
     print(f"feeds regenerated: {feeds} ({n} posts)")
-    return 0
-
-
-def cmd_auth_youtube(settings: Settings, args: argparse.Namespace) -> int:
-    from . import auth_youtube
-
-    token = auth_youtube.run(settings)
-    print("\nStore this as the YOUTUBE_REFRESH_TOKEN secret:\n")
-    print(token)
     return 0
 
 
@@ -311,6 +207,7 @@ def cmd_demo_audio(settings: Settings, args: argparse.Namespace) -> int:
         voice_a=args.voice_a,
         voice_b=args.voice_b,
         stub=args.stub,
+        engine=args.engine,
     )
     print(f"script: {len(script)} turns | voices: {meta['voice_a']} + {meta['voice_b']}")
     print(f"audio: {out_path} ({meta['bytes'] / 1e6:.2f} MB, {meta['duration']:.0f}s)")
@@ -325,30 +222,24 @@ def main(argv: list[str] | None = None) -> int:
     p_gen.add_argument("--date", help="override date (YYYY-MM-DD)")
     p_gen.add_argument("--dry-run", action="store_true", help="stub LLM/TTS, offline safe")
 
-    p_pub = sub.add_parser("publish", help="post to Bluesky/Telegram/YouTube/LinkedIn")
-    p_pub.add_argument("--date", help="override date (YYYY-MM-DD)")
-
     p_rss = sub.add_parser("rss", help="regenerate blog.xml (and podcast.xml if enabled)")
     p_rss.add_argument("--date", help="ignored, for symmetry")
 
     p_demo = sub.add_parser("demo-audio", help="synthesize a dialogue script (voice audition)")
     p_demo.add_argument("--script", help="script file ('-' for stdin; default: pipeline/demo_script.txt)")
     p_demo.add_argument("--out", help="output mp3 path (default: pipeline/tmp/demo.mp3)")
-    p_demo.add_argument("--voice-a", help="override host A voice (e.g. en-US-AvaMultilingualNeural)")
-    p_demo.add_argument("--voice-b", help="override host B voice (e.g. en-US-BrianMultilingualNeural)")
+    p_demo.add_argument("--voice-a", help="override host A voice (e.g. en-US-AvaMultilingualNeural; a Gemini voice name with --engine gemini)")
+    p_demo.add_argument("--voice-b", help="override host B voice (e.g. en-US-BrianMultilingualNeural; a Gemini voice name with --engine gemini)")
+    p_demo.add_argument("--engine", choices=["edge", "gemini"], help="TTS engine for the demo (default: the configured engine)")
     p_demo.add_argument("--stub", action="store_true", help="silence instead of TTS (offline safe)")
-
-    sub.add_parser("auth-youtube", help="one-time Google OAuth consent")
 
     args = parser.parse_args(argv)
     settings = config.load()
 
     handlers = {
         "generate": cmd_generate,
-        "publish": cmd_publish,
         "rss": cmd_rss,
         "demo-audio": cmd_demo_audio,
-        "auth-youtube": cmd_auth_youtube,
     }
     try:
         return handlers[args.command](settings, args)

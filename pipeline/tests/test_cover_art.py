@@ -66,20 +66,6 @@ class RenderEpisodeCoverTest(unittest.TestCase):
     def test_invalid_date_raises(self):
         with self.assertRaises(cover_art.CoverArtError):
             cover_art.render_episode_cover("30-11-2026", self.tmp / "bad.png")
-        with self.assertRaises(cover_art.CoverArtError):
-            cover_art.render_youtube_banner("2026/11/30", self.tmp / "bad.png")
-
-
-class RenderYoutubeBannerTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-art-yt-"))
-        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-
-    def test_dimensions_and_deterministic(self):
-        a = cover_art.render_youtube_banner("2026-11-30", self.tmp / "yt.png")
-        b = cover_art.render_youtube_banner("2026-11-30", self.tmp / "yt2.png")
-        self.assertEqual(png_dimensions(a), (1280, 720))
-        self.assertEqual(a.read_bytes(), b.read_bytes())
 
 
 if __name__ == "__main__":

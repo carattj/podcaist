@@ -12,8 +12,11 @@
     "explicit": false,
     "ownerEmail": "podcaist@example.com"
   },
-  "publish": {
-    "enabled": false
+  "tts": {
+    "engine": "edge",
+    "gemini_model": "gemini-3.1-flash-tts",
+    "gemini_voice_a": "Kore",
+    "gemini_voice_b": "Puck"
   },
   "hosts": {
     "a": { "name": "Aria", "voice": "en-US-AriaNeural" },

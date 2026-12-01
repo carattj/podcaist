@@ -1,8 +1,8 @@
-"""Generate the daily digest with Claude: blog body, dialogue script, socials.
+"""Generate the daily digest with Claude: blog body and dialogue script.
 
 The LLM returns strict JSON; Python composes the final markdown post with a
 deterministic front matter (never trust the LLM with YAML).  A deterministic
-stub implementation is used for dry-runs and tests.
+templated implementation is used for dry-runs and keyless operation.
 """
 
 from __future__ import annotations
@@ -18,9 +18,6 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2023-06-01"
 MAX_TOKENS = 4096
 TEMPERATURE = 0.7
-
-SOCIAL_SHORT_MAX = 280
-SOCIAL_LONG_MAX = 1300
 
 
 class DigestError(RuntimeError):
@@ -88,10 +85,6 @@ biggest stories: opening banter, the top 3-4 items with specifics, a paper \
 if interesting, quick fire round for the rest, sign-off. 3-5 minutes when \
 read aloud (~450-650 words total). Each line is 1-4 sentences. No sound \
 effects, no stage directions.
-- "social_short": string, max 280 chars, for Bluesky: the top 3 items + a \
-hook, NO url inside (it is appended separately)
-- "social_long": string, max 1300 chars, for LinkedIn: practitioner tone, \
-3-6 short lines or bullets, NO url inside
 """
 
 
@@ -142,7 +135,7 @@ def extract_json(text: str) -> dict[str, Any]:
 
 def validate_pack(pack: dict[str, Any]) -> dict[str, Any]:
     """Validate and normalize the content pack returned by the model."""
-    required = ("title", "description", "post_body", "script", "social_short", "social_long")
+    required = ("title", "description", "post_body", "script")
     missing = [k for k in required if not pack.get(k)]
     if missing:
         raise DigestError("content pack missing keys: " + ", ".join(missing))
@@ -160,8 +153,6 @@ def validate_pack(pack: dict[str, Any]) -> dict[str, Any]:
     pack["title"] = str(pack["title"]).strip()[:90]
     pack["description"] = str(pack["description"]).strip()[:220]
     pack["post_body"] = str(pack["post_body"]).strip()
-    pack["social_short"] = str(pack["social_short"]).strip()[:SOCIAL_SHORT_MAX]
-    pack["social_long"] = str(pack["social_long"]).strip()[:SOCIAL_LONG_MAX]
     return pack
 
 
@@ -191,6 +182,58 @@ def call_claude(settings: Settings, user_payload: str) -> str:
     if not text:
         raise DigestError(f"empty response from Claude: {json.dumps(data)[:400]}")
     return text
+
+
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def _extract_gemini_text(data: dict[str, Any]) -> str:
+    """Collect text blocks from an Interactions API response.
+
+    The response carries a ``steps`` array; model output text lives in
+    steps of type ``model_output`` -> ``content`` blocks of type ``text``.
+    """
+    parts: list[str] = []
+    for step in data.get("steps", []) or []:
+        if step.get("type") != "model_output":
+            continue
+        for block in step.get("content", []) or []:
+            if isinstance(block, dict) and block.get("type") == "text":
+                text = block.get("text", "")
+                if text:
+                    parts.append(text)
+    return "\n".join(parts)
+
+
+def call_gemini(settings: Settings, user_payload: str) -> str:
+    """Call the Gemini Interactions API and return the text response."""
+    if not settings.gemini_key:
+        raise DigestError("GEMINI_API_KEY is not set")
+    full_input = build_system_prompt(settings) + "\n\n" + user_payload
+    body = {
+        "model": settings.gemini_model,
+        "input": full_input,
+    }
+    data = http.json_request(
+        f"{GEMINI_BASE}/interactions",
+        method="POST",
+        headers={"x-goog-api-key": settings.gemini_key},
+        payload=body,
+        timeout=180,
+    )
+    text = _extract_gemini_text(data)
+    if not text:
+        raise DigestError(f"empty response from Gemini: {json.dumps(data)[:400]}")
+    return text
+
+
+def resolve_provider(settings: Settings) -> str:
+    """Which writer to use: gemini, claude, or templated (no key)."""
+    if settings.gemini_key:
+        return "gemini"
+    if settings.anthropic_key:
+        return "claude"
+    return "templated"
 
 
 def _fmt(n: int) -> str:
@@ -326,14 +369,6 @@ def templated_pack(
             },
         )
 
-    names = ", ".join(_short_id(m["id"]) for m in models[:3]) or "the charts"
-    social_short = f"Today on HF: {names} lead the trends. Daily digest:"
-    social_long = (
-        "Today's Hugging Face digest is out.\n\n"
-        + "\n".join(f"- {m['id']} ({_fmt(m['likes'])} likes, {_fmt(m['downloads'])} downloads)" for m in models[:5])
-        + "\n\nLink below."
-    )
-
     description = (
         f"{len(models)} trending models led by {top_short}, plus {len(datasets)} datasets, "
         f"{len(spaces)} Spaces and {len(papers)} daily papers - the ranked rundown."
@@ -344,8 +379,6 @@ def templated_pack(
         "description": description,
         "post_body": "\n".join(body),
         "script": script,
-        "social_short": social_short[:SOCIAL_SHORT_MAX],
-        "social_long": social_long[:SOCIAL_LONG_MAX],
     }
 
 
@@ -359,14 +392,20 @@ def generate_pack(
 ) -> dict[str, Any]:
     """Produce the validated content pack for today's trends.
 
-    Uses Claude when an API key is configured (unless ``stub``), otherwise
-    falls back to the deterministic templated digest - a missing key is never
-    an error.
+    Uses Gemini or Claude when an API key is configured (Gemini wins when
+    both are set; ``stub`` forces the deterministic writer), otherwise falls
+    back to the templated digest - a missing key is never an error.
     """
     payload = build_input(trends)
-    use_llm = settings.anthropic_key is not None and not stub
+    provider = resolve_provider(settings)
+    use_llm = provider != "templated" and not stub
     if use_llm:
-        caller = llm_call or (lambda text: call_claude(settings, text))
+        default_caller = (
+            (lambda text: call_gemini(settings, text))
+            if provider == "gemini"
+            else (lambda text: call_claude(settings, text))
+        )
+        caller = llm_call or default_caller
         pack = extract_json(caller(payload))
     else:
         pack = templated_pack(settings, trends, previous=previous)

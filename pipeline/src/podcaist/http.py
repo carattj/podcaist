@@ -67,29 +67,3 @@ def json_request(
             last_error = e
         time.sleep(2**attempt)
     raise last_error  # type: ignore[misc]
-
-
-def raw_request(
-    url: str,
-    *,
-    method: str = "GET",
-    headers: dict[str, str] | None = None,
-    data: bytes | None = None,
-    timeout: int = 900,
-) -> tuple[int, Any, bytes]:
-    """Perform a raw request, returning (status, response_headers, body_bytes).
-
-    Unlike :func:`json_request`, non-2xx statuses do not raise; callers decide.
-    Used by the YouTube resumable upload flow which needs response headers.
-    """
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers=headers or {"User-Agent": USER_AGENT},
-        method=method,
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, dict(resp.headers.items()), resp.read()
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers.items()), e.read()

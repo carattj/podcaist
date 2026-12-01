@@ -95,15 +95,27 @@ def render_demo(
     voice_a: str | None = None,
     voice_b: str | None = None,
     stub: bool = False,
+    engine: str | None = None,
     title: str = "Podcaist voice demo",
 ) -> dict[str, Any]:
-    """Synthesize a script with optional voice overrides. Returns audio metadata."""
+    """Synthesize a script with optional voice overrides. Returns audio metadata.
+
+    ``voice_a``/``voice_b`` select edge-tts voice ids with the edge engine,
+    or Gemini voice names with the gemini engine.
+    """
     hosts = dict(settings.hosts)
-    if voice_a:
+    if voice_a and (engine or settings.tts_engine) != "gemini":
         hosts["a"] = {**hosts.get("a", {"name": "A"}), "voice": voice_a}
-    if voice_b:
+    if voice_b and (engine or settings.tts_engine) != "gemini":
         hosts["b"] = {**hosts.get("b", {"name": "B"}), "voice": voice_b}
     effective = dataclasses.replace(settings, hosts=hosts)
+    if engine:
+        effective = dataclasses.replace(effective, tts_engine=engine)
+    if (engine or settings.tts_engine) == "gemini":
+        if voice_a:
+            effective = dataclasses.replace(effective, tts_gemini_voice_a=voice_a)
+        if voice_b:
+            effective = dataclasses.replace(effective, tts_gemini_voice_b=voice_b)
 
     meta = synthesize_audio.synthesize_episode(
         effective,
@@ -113,6 +125,10 @@ def render_demo(
         title=title,
         stub=stub,
     )
-    meta["voice_a"] = effective.hosts["a"]["voice"]
-    meta["voice_b"] = effective.hosts["b"]["voice"]
+    if effective.tts_engine == "gemini":
+        meta["voice_a"] = effective.tts_gemini_voice_a
+        meta["voice_b"] = effective.tts_gemini_voice_b
+    else:
+        meta["voice_a"] = effective.hosts["a"]["voice"]
+        meta["voice_b"] = effective.hosts["b"]["voice"]
     return meta

@@ -30,8 +30,6 @@ def valid_pack():
         "description": "One or two sentences.",
         "post_body": "## What's hot\n\nBody text.",
         "script": [{"speaker": "a", "line": "Hello!"} for _ in range(10)],
-        "social_short": "Top 3 models today.",
-        "social_long": "Longer take with bullets.",
     }
 
 
@@ -84,7 +82,7 @@ class ValidatePackTest(unittest.TestCase):
 
     def test_missing_key(self):
         pack = valid_pack()
-        del pack["social_long"]
+        del pack["post_body"]
         with self.assertRaises(generate_digest.DigestError):
             generate_digest.validate_pack(pack)
 
@@ -103,10 +101,10 @@ class ValidatePackTest(unittest.TestCase):
     def test_truncates_oversized_fields(self):
         pack = valid_pack()
         pack["title"] = "x" * 200
-        pack["social_short"] = "y" * 400
+        pack["description"] = "y" * 400
         out = generate_digest.validate_pack(pack)
         self.assertLessEqual(len(out["title"]), 90)
-        self.assertLessEqual(len(out["social_short"]), generate_digest.SOCIAL_SHORT_MAX)
+        self.assertLessEqual(len(out["description"]), 220)
 
 
 class TemplatedPackTest(unittest.TestCase):
@@ -132,7 +130,6 @@ class TemplatedPackTest(unittest.TestCase):
         self.assertIn("text-generation", validated["post_body"])
         self.assertIn("[P](https://huggingface.co/papers/2611.1)", validated["post_body"])
         self.assertTrue(validated["title"].startswith("HF daily trends:"))
-        self.assertIn("m", validated["social_short"])
 
     def test_risers_section(self):
         trends = self._trends()
