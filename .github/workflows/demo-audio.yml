@@ -57,29 +57,42 @@ jobs:
           [ -n "$SCRIPT" ] && script="pipeline/tmp/input-script.txt"
           pairs="${VOICE_PAIRS:-Aria=en-US-AriaNeural,Guy=en-US-GuyNeural;Jenny=en-US-JennyNeural,Andrew=en-US-AndrewMultilingualNeural;Ava=en-US-AvaMultilingualNeural,Brian=en-US-BrianMultilingualNeural}"
           IFS=';' read -ra pair_list <<< "$pairs"
+          : > pipeline/tmp/results.txt
           for pair in "${pair_list[@]}"; do
             IFS=',' read -ra sides <<< "$pair"
             a_name="${sides[0]%%=*}"; a_voice="${sides[0]#*=}"
             b_name="${sides[1]%%=*}"; b_voice="${sides[1]#*=}"
             name="$(printf '%s-%s' "$a_name" "$b_name" | tr '[:upper:]' '[:lower:]')"
             echo "=== rendering pair: $name ($a_voice + $b_voice)"
-            uv run --project pipeline podcaist demo-audio \
+            if uv run --project pipeline podcaist demo-audio \
               --script "$script" \
               --out "pipeline/tmp/demo-${name}.mp3" \
-              --voice-a "$a_voice" --voice-b "$b_voice"
+              --voice-a "$a_voice" --voice-b "$b_voice"; then
+              echo "pair $name: OK" >> pipeline/tmp/results.txt
+            else
+              echo "pair $name: FAILED - see the log above (transient edge-tts errors can be re-run)" >> pipeline/tmp/results.txt
+              echo "::warning::pair $name failed to render"
+            fi
+            sleep 15
           done
+          rendered=$(ls pipeline/tmp/demo-*.mp3 2>/dev/null | wc -l)
+          echo "rendered ${rendered} of ${#pair_list[@]} pairs"
+          if [ "$rendered" -eq 0 ]; then
+            echo "::error::no voice pairs rendered successfully"
+            exit 1
+          fi
 
       - name: Upload audio artifact
         uses: actions/upload-artifact@v4
         with:
           name: demo-audio-${{ github.run_number }}
-          path: pipeline/tmp/demo-*.mp3
+          path: |
+            pipeline/tmp/demo-*.mp3
+            pipeline/tmp/results.txt
           if-no-files-found: error
 
       - name: Summary
         run: |
           echo "### Voice demo rendered" >> $GITHUB_STEP_SUMMARY
-          ls pipeline/tmp/demo-*.mp3 | while read f; do
-            echo "- \`$(basename "$f")\`" >> $GITHUB_STEP_SUMMARY
-          done
+          sed 's/^/- /' pipeline/tmp/results.txt >> $GITHUB_STEP_SUMMARY
           echo "Download the artifact from the run page and compare back-to-back." >> $GITHUB_STEP_SUMMARY

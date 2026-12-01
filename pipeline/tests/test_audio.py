@@ -110,5 +110,69 @@ class MissingBinaryTest(unittest.TestCase):
         self.assertIn("FFPROBE_BIN", str(cm.exception))
 
 
+class RetryTest(unittest.TestCase):
+    """_synth_line retries transient edge-tts service errors with backoff."""
+
+    def _install_fake_edge_tts(self, failures: int):
+        import sys
+        import types
+
+        class FakeCommunicate:
+            calls = 0
+
+            def __init__(self, text: str, voice: str):
+                self.text, self.voice = text, voice
+
+            async def save(self, out: str):
+                FakeCommunicate.calls += 1
+                if FakeCommunicate.calls <= failures:
+                    raise RuntimeError("simulated connection drop")
+                Path(out).write_bytes(b"fake-audio")
+
+        fake = types.ModuleType("edge_tts")
+        fake.Communicate = FakeCommunicate
+        old = sys.modules.pop("edge_tts", None)
+        sys.modules["edge_tts"] = fake
+
+        def _restore():
+            if old is None:
+                sys.modules.pop("edge_tts", None)
+            else:
+                sys.modules["edge_tts"] = old
+
+        self.addCleanup(_restore)
+        return FakeCommunicate
+
+    def setUp(self):
+        import asyncio
+        import tempfile
+
+        self.asyncio = asyncio
+        self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-retry-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        # keep the test fast: backoff -> 10ms
+        self._old_backoff = synthesize_audio.SYNTH_BACKOFF_BASE
+        synthesize_audio.SYNTH_BACKOFF_BASE = 0.01
+        self.addCleanup(setattr, synthesize_audio, "SYNTH_BACKOFF_BASE", self._old_backoff)
+
+    def test_recovers_after_transient_failures(self):
+        fake = self._install_fake_edge_tts(failures=2)
+        out = self.tmp / "line.mp3"
+        self.asyncio.run(synthesize_audio._synth_line("hello there", "v-x", out))
+        self.assertTrue(out.exists())
+        self.assertEqual(out.read_bytes(), b"fake-audio")
+        self.assertEqual(fake.calls, 3)
+
+    def test_raises_clear_error_after_exhausting_retries(self):
+        self._install_fake_edge_tts(failures=99)
+        out = self.tmp / "line.mp3"
+        with self.assertRaises(synthesize_audio.AudioError) as cm:
+            self.asyncio.run(synthesize_audio._synth_line("hello there", "v-x", out))
+        self.assertIn("3 attempts", str(cm.exception))
+        self.assertIn("v-x", str(cm.exception))
+        self.assertIn("simulated connection drop", str(cm.exception))
+        self.assertFalse(out.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

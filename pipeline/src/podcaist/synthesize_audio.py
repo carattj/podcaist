@@ -75,11 +75,33 @@ def _voice_for(settings: Settings, speaker: str) -> str:
     return settings.hosts[speaker]["voice"]
 
 
+SYNTH_ATTEMPTS = 3
+SYNTH_BACKOFF_BASE = 2.0
+
+
 async def _synth_line(text: str, voice: str, out: Path) -> None:
+    """Synthesize one line, retrying transient service errors.
+
+    edge-tts occasionally drops a connection before any audio arrives
+    (ConnectionClosedBeforeAudio - documented as temporary/rate limiting).
+    A fresh Communicate per attempt opens a fresh connection.
+    """
     import edge_tts  # lazy: optional dependency in dry-run mode
 
-    communicate = edge_tts.Communicate(text, voice)
-    await communicate.save(str(out))
+    last_error: Exception | None = None
+    for attempt in range(1, SYNTH_ATTEMPTS + 1):
+        try:
+            communicate = edge_tts.Communicate(text, voice)
+            await communicate.save(str(out))
+            return
+        except Exception as e:  # noqa: BLE001 - service errors are retryable
+            last_error = e
+            if attempt < SYNTH_ATTEMPTS:
+                print(f"edge-tts attempt {attempt} failed for {voice!r}, retrying: {e}")
+                await asyncio.sleep(SYNTH_BACKOFF_BASE * 2 ** (attempt - 1))
+    raise AudioError(
+        f"edge-tts failed after {SYNTH_ATTEMPTS} attempts for voice {voice!r}: {last_error}"
+    )
 
 
 def _silence_chunk(ffmpeg_bin: str, seconds: float, out: Path) -> None:
