@@ -46,9 +46,9 @@ jobs:
         run: |
           git config user.name "podcaist-bot"
           git config user.email "actions@github.com"
-          git pull --rebase origin main
           git add site/src/content/posts site/public/audio site/public/episodes site/public/blog.xml pipeline/data
           git commit -m "episode ${{ steps.gen.outputs.episode }} [skip ci]"
+          git pull --rebase origin main
           git push
 
   deploy:
