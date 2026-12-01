@@ -54,6 +54,7 @@ uv run podcaist generate         # full daily run (fetch → digest → feeds)
 uv run podcaist generate --dry-run   # offline stub run (fixture data)
 uv run podcaist publish          # socials - no-op while publish.enabled=false
 uv run podcaist rss              # rebuild blog.xml (and podcast.xml when enabled)
+uv run podcaist demo-audio       # voice audition: script → mp3 (no site, no cron)
 uv run podcaist auth-youtube     # one-time Google OAuth → YOUTUBE_REFRESH_TOKEN
 ```
 
@@ -89,6 +90,33 @@ the lockfile's `resolved` URLs to that mirror - do not commit that state
 Publishing is doubly opt-in: the `publish.enabled` master switch (off in lite)
 plus per-platform secrets. A platform without either is skipped, never
 mandatory, and never blocks the site (which is the source of truth).
+
+## Testing the voices (demo-audio)
+
+Audition the two-host TTS pipeline without enabling the podcast and without
+touching the site:
+
+```bash
+uv run podcaist demo-audio                                  # bundled sample, config voices
+uv run podcaist demo-audio --script myscript.txt            # your own script
+uv run podcaist demo-audio --voice-a en-US-AvaMultilingualNeural --voice-b en-US-BrianMultilingualNeural
+```
+
+Script format - each line is `A: ...` or `B: ...` (host names `Aria:`/`Miles:`
+also work; unprefixed lines continue the previous turn, so wrapped chatbot
+output pastes cleanly; a JSON array of `{"speaker", "line"}` objects is also
+accepted). To have any chatbot produce it, ask:
+
+> Write a short two-host podcast dialogue about TOPIC, 10-16 lines, 1-2
+> sentences per line, alternating hosts. Format every line exactly as
+> "A: ..." or "B: ...". No stage directions, no emojis, no sound effects.
+
+Or use the **demo-audio** workflow (Actions tab → demo-audio → Run workflow):
+paste a script (or leave empty for the bundled sample) and it renders the
+same script with three voice pairs into one downloadable artifact for
+back-to-back comparison. Note: edge-tts needs internet access to
+Microsoft's TTS service, so run this from a connected machine or via the
+GitHub workflow - the `--stub` flag only checks the plumbing offline.
 
 ## Design notes
 

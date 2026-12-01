@@ -1,0 +1,12 @@
+A: Welcome back to Podcaist, the daily alchemy of Hugging Face trends.
+B: Great to be here. What is topping the charts today?
+A: A tiny model is making big waves - Inkling-2-Mini leads the trending board with a huge spike in downloads.
+B: Small models are everywhere lately. What about datasets?
+A: A new reasoning benchmark crossed thirty thousand likes, and two Spaces crossed the one thousand mark.
+B: And on the papers front?
+A: A study on looping models claims it matches deeper stacks at a fraction of the compute.
+B: That sounds like a fun read. Anything for the quick-fire round?
+A: Yes - a diffusion Space that edits video in the browser, no GPU needed.
+B: Okay, that is genuinely cool.
+A: That is the digest - see you tomorrow.
+B: See you then. Happy trending!

@@ -279,6 +279,44 @@ def cmd_auth_youtube(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo_audio(settings: Settings, args: argparse.Namespace) -> int:
+    from . import demo_audio
+
+    if args.script and args.script != "-":
+        script_path = Path(args.script)
+        if not script_path.exists():
+            print(f"script not found: {script_path}", file=sys.stderr)
+            return 1
+        text = script_path.read_text(encoding="utf-8")
+    elif args.script == "-":
+        text = sys.stdin.read()
+    else:
+        script_path = settings.paths.root / "pipeline" / "demo_script.txt"
+        if not script_path.exists():
+            print(f"default script not found: {script_path}", file=sys.stderr)
+            return 1
+        text = script_path.read_text(encoding="utf-8")
+
+    try:
+        script = demo_audio.parse_script(text, {"a": settings.host_a, "b": settings.host_b})
+    except demo_audio.DemoScriptError as e:
+        print(f"script error: {e}", file=sys.stderr)
+        return 1
+
+    out_path = Path(args.out) if args.out else settings.paths.root / "pipeline" / "tmp" / "demo.mp3"
+    meta = demo_audio.render_demo(
+        settings,
+        script,
+        out_path,
+        voice_a=args.voice_a,
+        voice_b=args.voice_b,
+        stub=args.stub,
+    )
+    print(f"script: {len(script)} turns | voices: {meta['voice_a']} + {meta['voice_b']}")
+    print(f"audio: {out_path} ({meta['bytes'] / 1e6:.2f} MB, {meta['duration']:.0f}s)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="podcaist", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -293,6 +331,13 @@ def main(argv: list[str] | None = None) -> int:
     p_rss = sub.add_parser("rss", help="regenerate blog.xml (and podcast.xml if enabled)")
     p_rss.add_argument("--date", help="ignored, for symmetry")
 
+    p_demo = sub.add_parser("demo-audio", help="synthesize a dialogue script (voice audition)")
+    p_demo.add_argument("--script", help="script file ('-' for stdin; default: pipeline/demo_script.txt)")
+    p_demo.add_argument("--out", help="output mp3 path (default: pipeline/tmp/demo.mp3)")
+    p_demo.add_argument("--voice-a", help="override host A voice (e.g. en-US-AvaMultilingualNeural)")
+    p_demo.add_argument("--voice-b", help="override host B voice (e.g. en-US-BrianMultilingualNeural)")
+    p_demo.add_argument("--stub", action="store_true", help="silence instead of TTS (offline safe)")
+
     sub.add_parser("auth-youtube", help="one-time Google OAuth consent")
 
     args = parser.parse_args(argv)
@@ -302,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
         "generate": cmd_generate,
         "publish": cmd_publish,
         "rss": cmd_rss,
+        "demo-audio": cmd_demo_audio,
         "auth-youtube": cmd_auth_youtube,
     }
     try:

@@ -84,7 +84,10 @@ Telegram channel audio + YouTube render/upload + Bluesky + LinkedIn.
 2. Merge `full` into `main`: `git merge full`.
 3. In `site/site.config.json`, set `"podcast": {"enabled": true}` (and
    `"publish": {"enabled": true}` if you want socials), pick host names and
-   voices (`edge-tts --list-voices | grep en-US`).
+   voices (`edge-tts --list-voices | grep en-US`). Audition pairs first:
+   Actions tab → **demo-audio** → Run workflow renders your script with
+   three voice pairs into one artifact to compare back-to-back (or
+   `uv run podcaist demo-audio --voice-a ... --voice-b ...` locally).
 4. Deploy day-one pieces:
    - **Podcast directories** (feed: `SITE_URL/podcast.xml`): Spotify via
      https://podcasters.spotify.com, Apple via

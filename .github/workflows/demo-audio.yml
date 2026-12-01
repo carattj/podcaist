@@ -1,0 +1,82 @@
+name: demo-audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Dialogue script ('A: ...' / 'B: ...' lines; JSON array also works). Leave empty to use pipeline/demo_script.txt."
+        required: false
+        default: ""
+      voice_pairs:
+        description: "Voice pairs as 'ShortA=voiceA,ShortB=voiceB', pairs separated by ';'. Empty = 3 default pairs."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-audio
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render voice-pair comparison
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: List available en-US voices
+        run: uv run --project pipeline edge-tts --list-voices | grep -i "en-US" || true
+
+      - name: Resolve script
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          mkdir -p pipeline/tmp
+          if [ -n "$SCRIPT" ]; then
+            printf '%s\n' "$SCRIPT" > pipeline/tmp/input-script.txt
+            echo "using script from workflow input ($(wc -l < pipeline/tmp/input-script.txt) lines)"
+          else
+            echo "using committed pipeline/demo_script.txt"
+          fi
+
+      - name: Render all voice pairs
+        env:
+          SCRIPT: ${{ inputs.script }}
+          VOICE_PAIRS: ${{ inputs.voice_pairs }}
+        run: |
+          script="pipeline/demo_script.txt"
+          [ -n "$SCRIPT" ] && script="pipeline/tmp/input-script.txt"
+          pairs="${VOICE_PAIRS:-Aria=en-US-AriaNeural,Guy=en-US-GuyNeural;Jenny=en-US-JennyNeural,Andrew=en-US-AndrewMultilingualNeural;Ava=en-US-AvaMultilingualNeural,Brian=en-US-BrianMultilingualNeural}"
+          IFS=';' read -ra pair_list <<< "$pairs"
+          for pair in "${pair_list[@]}"; do
+            IFS=',' read -ra sides <<< "$pair"
+            a_name="${sides[0]%%=*}"; a_voice="${sides[0]#*=}"
+            b_name="${sides[1]%%=*}"; b_voice="${sides[1]#*=}"
+            name="$(printf '%s-%s' "$a_name" "$b_name" | tr '[:upper:]' '[:lower:]')"
+            echo "=== rendering pair: $name ($a_voice + $b_voice)"
+            uv run --project pipeline podcaist demo-audio \
+              --script "$script" \
+              --out "pipeline/tmp/demo-${name}.mp3" \
+              --voice-a "$a_voice" --voice-b "$b_voice"
+          done
+
+      - name: Upload audio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-audio-${{ github.run_number }}
+          path: pipeline/tmp/demo-*.mp3
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          echo "### Voice demo rendered" >> $GITHUB_STEP_SUMMARY
+          ls pipeline/tmp/demo-*.mp3 | while read f; do
+            echo "- \`$(basename "$f")\`" >> $GITHUB_STEP_SUMMARY
+          done
+          echo "Download the artifact from the run page and compare back-to-back." >> $GITHUB_STEP_SUMMARY
