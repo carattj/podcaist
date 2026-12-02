@@ -1,0 +1,459 @@
+{
+  "date": "2026-12-01",
+  "fetched_at": "2026-12-01T19:48:05+00:00",
+  "models": [
+    {
+      "id": "thinkingmachines/Inkling-2-Mini",
+      "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "likes": 7092,
+      "downloads": 264829,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 1006,
+      "created_at": "2026-11-17T00:26:57.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "inkling2_loop",
+        "image-text-to-text",
+        "conversational",
+        "moe",
+        "license:apache-2.0",
+        "eval-results",
+        "endpoints_compatible",
+        "8-bit",
+        "modelopt",
+        "region:us"
+      ]
+    },
+    {
+      "id": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "likes": 1089,
+      "downloads": 793413,
+      "pipeline_tag": "text-generation",
+      "trending_score": 857,
+      "created_at": "2026-11-24T16:32:20.000Z",
+      "tags": [
+        "llama.cpp",
+        "gguf",
+        "ternary",
+        "2-bit",
+        "llama-cpp",
+        "cuda",
+        "metal",
+        "on-device",
+        "hybrid-attention",
+        "agentic",
+        "tool-calling",
+        "speculative-decoding"
+      ]
+    },
+    {
+      "id": "baidu/Unlimited-SVG",
+      "url": "https://huggingface.co/baidu/Unlimited-SVG",
+      "likes": 680,
+      "downloads": 206,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 645,
+      "created_at": "2026-11-25T03:40:42.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "deepseek_vl_v2",
+        "feature-extraction",
+        "baidu",
+        "vision-language",
+        "image-text-to-text",
+        "custom_code",
+        "license:mit",
+        "region:us"
+      ]
+    },
+    {
+      "id": "SulphurAI/Sulphur-3",
+      "url": "https://huggingface.co/SulphurAI/Sulphur-3",
+      "likes": 1612,
+      "downloads": 1033077,
+      "pipeline_tag": null,
+      "trending_score": 510,
+      "created_at": "2026-10-31T20:31:01.000Z",
+      "tags": [
+        "minimax-h3",
+        "base_model:MiniMaxAI/MiniMax-H3",
+        "base_model:finetune:MiniMaxAI/MiniMax-H3",
+        "license:other",
+        "region:us"
+      ]
+    },
+    {
+      "id": "kandinskylab/Kandinsky-ImageSR-2.0",
+      "url": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
+      "likes": 576,
+      "downloads": 4002,
+      "pipeline_tag": "image-to-image",
+      "trending_score": 445,
+      "created_at": "2026-11-24T08:51:19.000Z",
+      "tags": [
+        "diffusers",
+        "safetensors",
+        "super-resolution",
+        "image-super-resolution",
+        "kandinsky",
+        "image-to-image",
+        "license:mit",
+        "diffusers:KandinskyImageSRPipeline",
+        "region:us"
+      ]
+    },
+    {
+      "id": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "likes": 517,
+      "downloads": 201798,
+      "pipeline_tag": "text-generation",
+      "trending_score": 361,
+      "created_at": "2026-11-26T13:01:01.000Z",
+      "tags": [
+        "gguf",
+        "gsq",
+        "rco",
+        "quantization",
+        "mixed-precision",
+        "ist-daslab",
+        "moe",
+        "inkling",
+        "text-generation",
+        "arxiv:2604.18556",
+        "arxiv:2605.00649",
+        "base_model:thinkingmachines/Inkling-2-Mini"
+      ]
+    },
+    {
+      "id": "Lightricks/LTX-2.5",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5",
+      "likes": 14225,
+      "downloads": 3075785,
+      "pipeline_tag": "image-to-video",
+      "trending_score": 356,
+      "created_at": "2026-07-23T07:55:24.000Z",
+      "tags": [
+        "diffusion-single-file",
+        "image-to-video",
+        "text-to-video",
+        "video-to-video",
+        "image-text-to-video",
+        "audio-to-video",
+        "text-to-audio",
+        "video-to-audio",
+        "audio-to-audio",
+        "text-to-audio-video",
+        "image-to-audio-video",
+        "image-text-to-audio-video"
+      ]
+    },
+    {
+      "id": "Amazon-FMR/Ergo",
+      "url": "https://huggingface.co/Amazon-FMR/Ergo",
+      "likes": 266,
+      "downloads": 41,
+      "pipeline_tag": "text-generation",
+      "trending_score": 247,
+      "created_at": "2026-11-23T19:59:25.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "ergo",
+        "text-generation",
+        "conversational",
+        "moe",
+        "coding",
+        "en",
+        "base_model:Amazon-FMR/Ergo-bf16",
+        "base_model:quantized:Amazon-FMR/Ergo-bf16",
+        "license:other",
+        "endpoints_compatible"
+      ]
+    },
+    {
+      "id": "unsloth/Inkling-2-Mini-GGUF",
+      "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF",
+      "likes": 1865,
+      "downloads": 4564134,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 199.5,
+      "created_at": "2026-11-20T13:09:48.000Z",
+      "tags": [
+        "gguf",
+        "conversational",
+        "image-text-to-text",
+        "moe",
+        "unsloth",
+        "base_model:thinkingmachines/Inkling-2-Mini",
+        "base_model:quantized:thinkingmachines/Inkling-2-Mini",
+        "license:apache-2.0",
+        "endpoints_compatible",
+        "region:us",
+        "imatrix"
+      ]
+    },
+    {
+      "id": "ibm-granite/granite-docling-v2-2b",
+      "url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b",
+      "likes": 240,
+      "downloads": 602,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 183,
+      "created_at": "2026-11-23T14:03:57.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "granite_docling",
+        "image-text-to-text",
+        "granite",
+        "docling",
+        "doclang",
+        "ocr",
+        "document-parsing",
+        "document-conversion",
+        "layout-analysis",
+        "table-recognition"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "Vyber07/cyber-security",
+      "url": "https://huggingface.co/datasets/Vyber07/cyber-security",
+      "likes": 2552,
+      "downloads": 131126,
+      "trending_score": 579,
+      "tags": [
+        "task_categories:text-generation",
+        "task_categories:question-answering",
+        "language:en",
+        "license:apache-2.0",
+        "size_categories:n<1K",
+        "format:json",
+        "modality:text",
+        "library:datasets",
+        "library:pandas",
+        "library:polars",
+        "library:mlcroissant",
+        "region:us"
+      ]
+    },
+    {
+      "id": "nvidia/simready-assets",
+      "url": "https://huggingface.co/datasets/nvidia/simready-assets",
+      "likes": 2006,
+      "downloads": 1027338,
+      "trending_score": 43.5,
+      "tags": [
+        "license:cc-by-4.0",
+        "region:us",
+        "simready"
+      ]
+    },
+    {
+      "id": "google/physical-engineerings-last-exam",
+      "url": "https://huggingface.co/datasets/google/physical-engineerings-last-exam",
+      "likes": 492,
+      "downloads": 639222,
+      "trending_score": 36,
+      "tags": [
+        "benchmark:official",
+        "benchmark:eval-yaml",
+        "task_categories:text-generation",
+        "task_categories:question-answering",
+        "language:en",
+        "license:cc-by-4.0",
+        "size_categories:n<1K",
+        "format:parquet",
+        "modality:document",
+        "modality:tabular",
+        "modality:text",
+        "library:datasets"
+      ]
+    },
+    {
+      "id": "Angais/pixel-art-atlas-1.4m",
+      "url": "https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m",
+      "likes": 912,
+      "downloads": 87100,
+      "trending_score": 21,
+      "tags": [
+        "task_categories:text-to-image",
+        "language:en",
+        "license:cc0-1.0",
+        "size_categories:1M<n<10M",
+        "format:parquet",
+        "modality:image",
+        "modality:text",
+        "library:datasets",
+        "library:dask",
+        "library:polars",
+        "library:mlcroissant",
+        "region:us"
+      ]
+    },
+    {
+      "id": "harness-hub/UltraTerminal",
+      "url": "https://huggingface.co/datasets/harness-hub/UltraTerminal",
+      "likes": 57,
+      "downloads": 2664,
+      "trending_score": 15,
+      "tags": [
+        "language:en",
+        "license:other",
+        "size_categories:1K<n<10K",
+        "format:json",
+        "modality:text",
+        "library:datasets",
+        "library:pandas",
+        "library:polars",
+        "library:mlcroissant",
+        "library:harbor",
+        "library:openenv",
+        "region:us"
+      ]
+    }
+  ],
+  "spaces": [
+    {
+      "id": "kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+      "url": "https://huggingface.co/spaces/kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+      "likes": 196,
+      "sdk": "gradio",
+      "trending_score": 181,
+      "tags": [
+        "gradio",
+        "ml-intern",
+        "region:us"
+      ]
+    },
+    {
+      "id": "dlouapre/looped-transformers",
+      "url": "https://huggingface.co/spaces/dlouapre/looped-transformers",
+      "likes": 118,
+      "sdk": "docker",
+      "trending_score": 114,
+      "tags": [
+        "docker",
+        "research-article-template",
+        "region:us"
+      ]
+    },
+    {
+      "id": "MiniMaxAI/minimax-h3-image",
+      "url": "https://huggingface.co/spaces/MiniMaxAI/minimax-h3-image",
+      "likes": 441,
+      "sdk": "gradio",
+      "trending_score": 86,
+      "tags": [
+        "gradio",
+        "region:us"
+      ]
+    },
+    {
+      "id": "hugging-apps/bfs-best-face-swap",
+      "url": "https://huggingface.co/spaces/hugging-apps/bfs-best-face-swap",
+      "likes": 1182,
+      "sdk": "gradio",
+      "trending_score": 75,
+      "tags": [
+        "gradio",
+        "mcp-server",
+        "region:us"
+      ]
+    },
+    {
+      "id": "waitinghere/Krea2T-Revamped",
+      "url": "https://huggingface.co/spaces/waitinghere/Krea2T-Revamped",
+      "likes": 256,
+      "sdk": "gradio",
+      "trending_score": 66,
+      "tags": [
+        "gradio",
+        "region:us"
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "id": "2611.37452",
+      "url": "https://huggingface.co/papers/2611.37452",
+      "title": "When Does Temporal Grounding Help Video Reasoning?",
+      "upvotes": 68,
+      "summary": "Temporally Grounded Reasoning (TGR) models first predict the video spans that support their answer, and then answer the question. Whether the answer actually depends on these spans is still unclear, and existing benchmarks were not designed to measure this dependence, which we call grounding reliance. We study this by introducing ReliaNeedle, a controlled needle-in-a-haystack benchmark whose answers require the visual evidence inside the annotated span. To measure reliance without ground-truth span annotations, we introduce ReGAP, which compares the confidence change after deleting the predicted span with that after deleting equally long random segments, and validate it on ReliaNeedle. Despite strong results on standard metrics, most TGR models rely on their predicted spans less than their pretrained backbones do. We trace this weakness to training data and recipes. For the data, we introduce RelyGen to annotate VideoQA pairs with correctly located, necessary evidence spans; training on just 20k such samples more than doubles ReGAP. Our training analysis shows that supervised initialization is needed to couple answering with localization. Subsequent reinforcement learning with a grounding-only reward improves both reliance and accuracy, whereas rewarding answers erodes reliance. Finally, better temporal grounding improves accuracy only for high-reliance models, showing that temporal grounding helps video reasoning only when the answer relies on it.",
+      "authors": [
+        "Yan Shu",
+        "Thomas De Min",
+        "Moreno D'Incà",
+        "Massimiliano Mancini",
+        "Paolo Rota"
+      ],
+      "published_at": "2026-11-27T00:00:00.000Z"
+    },
+    {
+      "id": "2611.41909",
+      "url": "https://huggingface.co/papers/2611.41909",
+      "title": "Semantic Forcing: Unfolding Semantic Evolution for Streaming Interactive Video Generation",
+      "upvotes": 53,
+      "summary": "Streaming interactive video generation enables users to dynamically guide evolving video narratives through successive text instructions. However, existing causal video diffusion models often struggle with implausible cross-event transitions and repetitive within-event behaviors, lacking explicit semantic reasoning and long-horizon planning. We introduce Semantic Forcing, a streaming framework that integrates high-level semantic evolution modeling into causal video synthesis. An autoregressive language model planner continuously predicts spatiotemporally aligned visual semantic tokens, with context-aware chain-of-thought reasoning to bridge incoming instructions with evolving visual context. In parallel, a causal diffusion transformer renderer synthesizes video chunks from streaming semantics, leveraging semantic-guided memory retrieval for long-range consistency. To support training, we construct EventVid, an event-centric dataset comprising 2.5M single-event and 245K multi-event videos with fine-grained annotations. Experiments demonstrate superior semantic coherence, instruction following, and visual quality over existing streaming approaches.",
+      "authors": [
+        "Xu He",
+        "Runqi Wang",
+        "Hejia Chen",
+        "Jiaming Zhang",
+        "Haoxian Zhang",
+        "Songlin Tang"
+      ],
+      "published_at": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "2611.41506",
+      "url": "https://huggingface.co/papers/2611.41506",
+      "title": "GuaVAE: Guidance-Aligned End-to-End VAE Training for Latent Diffusion",
+      "upvotes": 34,
+      "summary": "Recent studies have demonstrated that pretrained visual encoders such as DINO can help to improve latent spaces for diffusion modeling. However, these approaches depend on an external representation model. We investigate whether diffusion transformers (DiTs) themselves can provide supervision for learning better latent spaces through VAE tuning. Prior work has shown that classifier-free guidance (CFG) can enhance internal DiT features, making them effective targets for representation alignment during training. We introduce GuaVAE, an end-to-end VAE tuning method that extends this objective to the VAE encoder. To encourage the VAE to learn a more generation-friendly latent space, we align a trainable DiT's features with CFG-enhanced features obtained at low noise levels from a frozen pretrained DiT. We backpropagate the alignment loss through the trainable DiT to the VAE encoder. Experiments show that the tuned VAE improves generation quality across DiT backbone sizes, achieving performance competitive with DINO-supervised VAEs. We also observe better generation quality when using VAEs tuned with larger DiTs, supporting diffusion representations as a scalable source of supervision. A DiT trained with the tuned VAE and CFG-enhanced feature alignment achieves a gFID of 3.73 on ImageNet 256 times 256 without CFG, outperforming self-contained representation alignment baselines as well as DINO-guided REPA. With CFG, it achieves a competitive gFID of 1.43.",
+      "authors": [
+        "Andrey Chugunov",
+        "Maksim Nakhodnov",
+        "Aibek Alanov"
+      ],
+      "published_at": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "2611.41879",
+      "url": "https://huggingface.co/papers/2611.41879",
+      "title": "Vision in the Era of Agents: Toward Recursive Self-Improvement",
+      "upvotes": 25,
+      "summary": "Large language model (LLM) agents have emerged as a paradigm for goal-directed problem solving, leveraging reasoning, planning, and tool use to accomplish complex tasks. Beyond text-based applications, these capabilities are increasingly being extended to visual domains, where visual agents ground their decisions and actions in images, videos, and interactive feedback. This paper provides a systematic overview of recent advances in these visual agents. We first conceptualize visual agents as systems in which one or more models operate within an associated agent harness. We then categorize mechanisms for improving agent capabilities by the depth of experience-driven change in these systems, distinguishing within-task adaptation, self-evolution, and recursive self-improvement (RSI). For each level, we review representative methods across visual understanding, generation, computer use, and embodied interaction, examining their sources of experience, targets of change, and underlying mechanisms. Relevant benchmarks and evaluation protocols are also summarized, providing a reference for evaluating visual agents across diverse tasks and settings. To support further research, resources are available at http://visual-agent-survey.github.io",
+      "authors": [
+        "Dong Chen",
+        "Shuai Ge",
+        "Yu Fu",
+        "Xiangyu Ren",
+        "Zhihao Zhang",
+        "Hao Wang"
+      ],
+      "published_at": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "id": "2611.40295",
+      "url": "https://huggingface.co/papers/2611.40295",
+      "title": "ThinkerBell: Understanding Before Generation for Track-Conditioned Video Motion Editing",
+      "upvotes": 25,
+      "summary": "Video motion editing aims to change object or camera motion in a source video while preserving its content. Sparse point trajectories are a convenient way to specify the target motion, yet existing methods treat them only as geometric constraints and leave the generator to infer what motion they imply, which fails under complex edits. We propose to understand the sparse tracks before generation. ThinkerBell couples a vision-language-track reasoner (VLT) to a video generator. We propose VLT, trained on 1.9M track-understanding questions: which scene objects the tracks follow, how the objects and the camera move, and whether the source-target track pairs agree with the given editing instruction. To deliver this understanding to a generator, we design a dedicated learnable coupling that transfers the hidden states of VLT to the generator across their different depths, widths, and token representations. We further introduce a benchmark of real source-target video pairs that separates motion types into object, camera, and joint object-camera motion editing across diverse scenes. ThinkerBell sets a new state of the art in target-video fidelity in every category and in trajectory controllability in all categories that involve camera motion. Analyses show that stronger track understanding yields better generation, and that the gains hold across generators with different trajectory-conditioning mechanisms.",
+      "authors": [
+        "Minjung Shin",
+        "Sooyeon Go",
+        "Dongseok Shim",
+        "Takashi Shibuya",
+        "Shusuke Takahashi",
+        "Wei-Yao Wang"
+      ],
+      "published_at": "2026-11-30T00:00:00.000Z"
+    }
+  ]
+}
