@@ -1,0 +1,470 @@
+{
+  "date": "2026-12-02",
+  "fetched_at": "2026-12-02T18:22:53+00:00",
+  "models": [
+    {
+      "id": "Amazon-FMR/Ergo",
+      "url": "https://huggingface.co/Amazon-FMR/Ergo",
+      "likes": 1382,
+      "downloads": 3035,
+      "pipeline_tag": "text-generation",
+      "trending_score": 1268,
+      "created_at": "2026-11-23T19:59:25.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "ergo",
+        "text-generation",
+        "conversational",
+        "moe",
+        "coding",
+        "en",
+        "base_model:Amazon-FMR/Ergo-bf16",
+        "base_model:quantized:Amazon-FMR/Ergo-bf16",
+        "license:other",
+        "eval-results"
+      ]
+    },
+    {
+      "id": "baidu/Unlimited-SVG",
+      "url": "https://huggingface.co/baidu/Unlimited-SVG",
+      "likes": 1203,
+      "downloads": 5610,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 1060,
+      "created_at": "2026-11-25T03:40:42.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "deepseek_vl_v2",
+        "feature-extraction",
+        "baidu",
+        "vision-language",
+        "image-text-to-text",
+        "custom_code",
+        "license:mit",
+        "region:us"
+      ]
+    },
+    {
+      "id": "thinkingmachines/Inkling-2-Mini",
+      "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "likes": 3841,
+      "downloads": 286752,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 943,
+      "created_at": "2026-11-17T00:26:57.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "inkling2_loop",
+        "image-text-to-text",
+        "conversational",
+        "moe",
+        "license:apache-2.0",
+        "eval-results",
+        "endpoints_compatible",
+        "8-bit",
+        "modelopt",
+        "region:us"
+      ]
+    },
+    {
+      "id": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "likes": 1026,
+      "downloads": 881090,
+      "pipeline_tag": "text-generation",
+      "trending_score": 682,
+      "created_at": "2026-11-24T16:32:20.000Z",
+      "tags": [
+        "llama.cpp",
+        "gguf",
+        "ternary",
+        "2-bit",
+        "llama-cpp",
+        "cuda",
+        "metal",
+        "on-device",
+        "hybrid-attention",
+        "agentic",
+        "tool-calling",
+        "speculative-decoding"
+      ]
+    },
+    {
+      "id": "kandinskylab/Kandinsky-ImageSR-2.0",
+      "url": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
+      "likes": 522,
+      "downloads": 5452,
+      "pipeline_tag": "image-to-image",
+      "trending_score": 499,
+      "created_at": "2026-11-24T08:51:19.000Z",
+      "tags": [
+        "diffusers",
+        "safetensors",
+        "super-resolution",
+        "image-super-resolution",
+        "kandinsky",
+        "image-to-image",
+        "license:mit",
+        "diffusers:KandinskyImageSRPipeline",
+        "region:us"
+      ]
+    },
+    {
+      "id": "SulphurAI/Sulphur-3",
+      "url": "https://huggingface.co/SulphurAI/Sulphur-3",
+      "likes": 1298,
+      "downloads": 1105896,
+      "pipeline_tag": null,
+      "trending_score": 431,
+      "created_at": "2026-10-31T20:31:01.000Z",
+      "tags": [
+        "minimax-h3",
+        "base_model:MiniMaxAI/MiniMax-H3",
+        "base_model:finetune:MiniMaxAI/MiniMax-H3",
+        "license:other",
+        "region:us"
+      ]
+    },
+    {
+      "id": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "likes": 414,
+      "downloads": 230289,
+      "pipeline_tag": "text-generation",
+      "trending_score": 387,
+      "created_at": "2026-11-26T13:01:01.000Z",
+      "tags": [
+        "gguf",
+        "gsq",
+        "rco",
+        "quantization",
+        "mixed-precision",
+        "ist-daslab",
+        "moe",
+        "inkling",
+        "text-generation",
+        "arxiv:2604.18556",
+        "arxiv:2605.00649",
+        "base_model:thinkingmachines/Inkling-2-Mini"
+      ]
+    },
+    {
+      "id": "unsloth/Inkling-2-Mini-GGUF",
+      "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF",
+      "likes": 1662,
+      "downloads": 4862336,
+      "pipeline_tag": "image-text-to-text",
+      "trending_score": 359,
+      "created_at": "2026-11-20T13:09:48.000Z",
+      "tags": [
+        "gguf",
+        "conversational",
+        "image-text-to-text",
+        "moe",
+        "unsloth",
+        "base_model:thinkingmachines/Inkling-2-Mini",
+        "base_model:quantized:thinkingmachines/Inkling-2-Mini",
+        "license:apache-2.0",
+        "endpoints_compatible",
+        "region:us",
+        "imatrix"
+      ]
+    },
+    {
+      "id": "Lightricks/LTX-2.5",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5",
+      "likes": 13722,
+      "downloads": 3059203,
+      "pipeline_tag": "image-to-video",
+      "trending_score": 357,
+      "created_at": "2026-07-23T07:55:24.000Z",
+      "tags": [
+        "diffusion-single-file",
+        "image-to-video",
+        "text-to-video",
+        "video-to-video",
+        "image-text-to-video",
+        "audio-to-video",
+        "text-to-audio",
+        "video-to-audio",
+        "audio-to-audio",
+        "text-to-audio-video",
+        "image-to-audio-video",
+        "image-text-to-audio-video"
+      ]
+    },
+    {
+      "id": "nvidia/Nemotron-Labs-Image-30B-A3B",
+      "url": "https://huggingface.co/nvidia/Nemotron-Labs-Image-30B-A3B",
+      "likes": 414,
+      "downloads": 3488,
+      "pipeline_tag": "text-to-image",
+      "trending_score": 277,
+      "created_at": "2026-09-24T21:13:25.000Z",
+      "tags": [
+        "transformers",
+        "safetensors",
+        "nemotron_h",
+        "text-generation",
+        "nvidia",
+        "nemotron",
+        "image-generation",
+        "nvidia-license",
+        "text-to-image",
+        "custom_code",
+        "arxiv:2610.38095",
+        "arxiv:2606.15007"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "Vyber07/cyber-security",
+      "url": "https://huggingface.co/datasets/Vyber07/cyber-security",
+      "likes": 2330,
+      "downloads": 136441,
+      "trending_score": 440,
+      "tags": [
+        "task_categories:text-generation",
+        "task_categories:question-answering",
+        "language:en",
+        "license:apache-2.0",
+        "size_categories:n<1K",
+        "format:json",
+        "modality:text",
+        "library:datasets",
+        "library:pandas",
+        "library:polars",
+        "library:mlcroissant",
+        "region:us"
+      ]
+    },
+    {
+      "id": "nvidia/simready-assets",
+      "url": "https://huggingface.co/datasets/nvidia/simready-assets",
+      "likes": 1789,
+      "downloads": 1197359,
+      "trending_score": 98,
+      "tags": [
+        "license:cc-by-4.0",
+        "region:us",
+        "simready"
+      ]
+    },
+    {
+      "id": "google/physical-engineerings-last-exam",
+      "url": "https://huggingface.co/datasets/google/physical-engineerings-last-exam",
+      "likes": 287,
+      "downloads": 644306,
+      "trending_score": 72,
+      "tags": [
+        "benchmark:official",
+        "benchmark:eval-yaml",
+        "task_categories:text-generation",
+        "task_categories:question-answering",
+        "language:en",
+        "license:cc-by-4.0",
+        "size_categories:n<1K",
+        "format:parquet",
+        "modality:document",
+        "modality:tabular",
+        "modality:text",
+        "library:datasets"
+      ]
+    },
+    {
+      "id": "harness-hub/UltraTerminal",
+      "url": "https://huggingface.co/datasets/harness-hub/UltraTerminal",
+      "likes": 51,
+      "downloads": 3391,
+      "trending_score": 51,
+      "tags": [
+        "language:en",
+        "license:other",
+        "size_categories:1K<n<10K",
+        "format:json",
+        "modality:text",
+        "library:datasets",
+        "library:pandas",
+        "library:polars",
+        "library:mlcroissant",
+        "library:harbor",
+        "library:openenv",
+        "region:us"
+      ]
+    },
+    {
+      "id": "liumindmind/Fable-Kawaii-3D-ThreeJS",
+      "url": "https://huggingface.co/datasets/liumindmind/Fable-Kawaii-3D-ThreeJS",
+      "likes": 49,
+      "downloads": 19691,
+      "trending_score": 46,
+      "tags": [
+        "task_categories:text-generation",
+        "language:en",
+        "language:zh",
+        "language:ja",
+        "license:mit",
+        "size_categories:1K<n<10K",
+        "format:json",
+        "modality:image",
+        "modality:text",
+        "modality:video",
+        "modality:3d",
+        "library:datasets"
+      ]
+    }
+  ],
+  "spaces": [
+    {
+      "id": "kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+      "url": "https://huggingface.co/spaces/kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+      "likes": 226,
+      "sdk": "gradio",
+      "trending_score": 210,
+      "tags": [
+        "gradio",
+        "ml-intern",
+        "region:us"
+      ]
+    },
+    {
+      "id": "dlouapre/looped-transformers",
+      "url": "https://huggingface.co/spaces/dlouapre/looped-transformers",
+      "likes": 137,
+      "sdk": "docker",
+      "trending_score": 117,
+      "tags": [
+        "docker",
+        "research-article-template",
+        "region:us"
+      ]
+    },
+    {
+      "id": "MiniMaxAI/minimax-h3-image",
+      "url": "https://huggingface.co/spaces/MiniMaxAI/minimax-h3-image",
+      "likes": 426,
+      "sdk": "gradio",
+      "trending_score": 85,
+      "tags": [
+        "gradio",
+        "region:us"
+      ]
+    },
+    {
+      "id": "hugging-apps/bfs-best-face-swap",
+      "url": "https://huggingface.co/spaces/hugging-apps/bfs-best-face-swap",
+      "likes": 1039,
+      "sdk": "gradio",
+      "trending_score": 77,
+      "tags": [
+        "gradio",
+        "mcp-server",
+        "region:us"
+      ]
+    },
+    {
+      "id": "baidu/Unlimited-SVG",
+      "url": "https://huggingface.co/spaces/baidu/Unlimited-SVG",
+      "likes": 73,
+      "sdk": "gradio",
+      "trending_score": 71,
+      "tags": [
+        "gradio",
+        "region:us"
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "id": "2612.02442",
+      "url": "https://huggingface.co/papers/2612.02442",
+      "title": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
+      "upvotes": 135,
+      "summary": "The Bitter Lesson holds that knowledge we build into AI systems helps at first and is eventually outgrown by general methods. We show that this lesson has now come to agent harnesses. Mainstream harnesses decide a great deal on the model's behalf -- prompts prescribe how to approach a task, tool suites and timeouts fix how to act, and threshold compaction decides what to remember -- and every such decision is fixed before the model has seen the task. For weaker models these presets are a crutch; for frontier models they become a cage. We introduce Freehand, a general-purpose harness built on one rule: give the model a shell, its own memory, and a meter -- and let it decide everything else. Across five domains and three frontier model families, Freehand is better, cheaper, and faster at the same time. It outscores the first-party harness of every model (Codex, Claude Code, and Gemini CLI) in all 11 settings, by 5.1 points on average at 49% lower cost, and runs fastest on average: in a controlled side-by-side rerun, each of the other harnesses takes 17-62% longer. It also outperforms OpenCode, Pi, DeepSeek Harness, and a bash-only harness that still fixes its workflow and timeouts, while with lower-tier models the first-party harnesses win again. As models grow stronger, the best harness is the one that decides the least. Code: https://github.com/microsoft/FreeHand",
+      "authors": [
+        "Zezi Zeng",
+        "Yuke Zhao",
+        "Muzhao Tian",
+        "Yifan Yang",
+        "Qi Dai",
+        "Bei Liu"
+      ],
+      "published_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "2612.02431",
+      "url": "https://huggingface.co/papers/2612.02431",
+      "title": "EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback",
+      "upvotes": 62,
+      "summary": "Evaluating open-ended outputs requires task-dependent judgments across multiple aspects of quality that must be balanced in context. Existing proxy metrics and model-based evaluators do not consistently align with human preferences. Although humans can often identify the better of two outputs, converting those judgments into an effective evaluation procedure remains difficult. We present EvalOpt, a framework that evolves evaluators for open-ended tasks from human feedback while keeping base-model weights fixed. EvalOpt combines disagreement-based preference mining with depth-first evaluator evolution. It maintains a promising improvement direction across revisions until diagnostics support moving on or a rejection or resource limit is reached, while unsuccessful candidates guide further revisions without replacing the best evaluator retained on validation data. Across 19 domains, EvalOpt achieves 69.6% held-out decisive-pair accuracy, outperforming the initial Seed evaluator and GEPA, the strongest baseline, by 8.0 and 5.5 percentage points under matched feedback and search budgets. On four analysis domains, it exceeds fixed-patience continuation by 3.9 points, while preference mining improves over random sampling by 1.8 points in existing-label replay at the same feedback budget. Independent blinded judgments favor EvalOpt-guided over Seed-guided outputs at tie-aware preference rates of 60.8% for critique-guided refinement and 59.1% for reward-guided training.",
+      "authors": [
+        "Muzhao Tian",
+        "Anzhe Cheng",
+        "Zezi Zeng",
+        "Yifan Yang",
+        "Yan Li",
+        "Xin Gao"
+      ],
+      "published_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "2612.02356",
+      "url": "https://huggingface.co/papers/2612.02356",
+      "title": "Sage-Med-Harness: Scaling Medical Agents with a Co-Evolving Component Ecosystem",
+      "upvotes": 57,
+      "summary": "Artificial intelligence (AI) co-scientists and co-clinicians are rapidly advancing across biomedical research and clinical care. However, scaling such agents to diverse medical tasks is hindered by manual harness configuration across domain resources and runtime controls. Here we introduce Sage-Med-Harness, an open framework that builds medical agents on demand by pairing a unified component ecosystem with a co-evolving harness composer. The ecosystem standardizes over 10,000 medical components, combining open-source domain resources with runtime controls extracted from published studies. It audits each component for runnability and safety, and links dependencies, compatibility, and alternatives in a relation graph. For each task, the composer queries this graph to assemble a candidate agent, and an independent evaluator reviews trial runs to guide revisions before verified configurations return to the ecosystem for reuse. We applied Sage-Med-Harness in five case studies spanning cancer target prioritization, clinical trial analysis, viral genomics, clinical diagnosis, and digital pathology. Notably, assembled agents surpassed the per-rank best of 74 nucleotide foundation models across all five viral taxonomic ranks on ViroBench (85.8% versus 76.0% Macro-F1), and reproduced AI-based PD-L1 whole-slide scoring with 0.930 intraclass correlation against pathologist scores. More broadly, Sage-Med-Harness turns community-wide biomedical advances and verified workflows into an open,",
+      "authors": [
+        "Jiashi Lin",
+        "Jianghan Shen",
+        "Chenyu Wang",
+        "Jie Huang",
+        "Yiling Zhou",
+        "Junzhi Ning"
+      ],
+      "published_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "2612.02403",
+      "url": "https://huggingface.co/papers/2612.02403",
+      "title": "DominoPlanner: Making Physical Dynamics Programmable in Video Generation",
+      "upvotes": 22,
+      "summary": "Physically grounded video generation aims to synthesize visually realistic videos that faithfully obey physical laws. While existing approaches offer effective control over appearance and coarse motion, they struggle to model complex physical interactions and their underlying causal dependencies. To address this deficiency, we propose DominoPlanner, a framework that learns to compose code tools into physically grounded, executable plans, explicitly computing interactions and coordinating dependent events prior to video synthesis. To turn these symbolic plans into reliable generator inputs, we introduce PhyHarness to execute each plan and verify it against event specifications. It then routes the resulting numerical, structural, and appearance controls into frozen video generators across diverse conditioning modes. Training a planner to produce the verifiable plans requires supervision over tool execution. Therefore, we curate DominoPlanner-100K, a dataset of verified code tool trajectories and routing decisions. With it, we employ supervised finetuning to bootstrap tool composition and reinforcement learning to further refine decisions via solver feedback and selective video rollouts. Extensive experiments on PhyGenBench, VideoPhy-2, and the VBench-2.0 physics suite demonstrate consistent improvements across diverse general video generation backbones. To further evaluate cascading causal interactions beyond single events, we propose DominoChainBench, a benchmark of multistage",
+      "authors": [
+        "Jinfa Huang",
+        "Yusheng Xie",
+        "Yipeng Gao",
+        "Junzhe Sun",
+        "Tianyi Xiong",
+        "Chenxi Liu"
+      ],
+      "published_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "2611.39488",
+      "url": "https://huggingface.co/papers/2611.39488",
+      "title": "DOMINO: A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
+      "upvotes": 20,
+      "summary": "Instruction-guided image editors can perform requested edits while overlooking their physical consequences. In multi-turn editing, these consequences depend on states established by earlier edits, requiring both physical updates and state preservation. To this end, we propose DOMINO, a training-free, cause-and-effect-aware graph-based agent for physically plausible multi-turn image editing. Our framework consists of two stages: cause-and-effect-aware planning (Stage 1) and physically plausible image editing (Stage 2). In Stage 1, Weaver builds a scene graph of physical states and interactions to support reasoning about physical consequences. Using this graph, Forecaster infers these consequences and constructs an editing plan specifying which attributes to update or preserve. Sentinel reviews the plan for physical plausibility and conflicts between update and preservation requirements, providing feedback for refinement. In Stage 2, Consequence-to-Region Attention (CRA) translates the reviewed plan into spatial guidance for a frozen editor. Each edited image provides the scene state for planning the next turn. We further construct DOMINO-Bench, a real-world benchmark comprising 151 editing sequences with single- and mixed-physics scenarios. It uses photographed outcomes to evaluate physical consequences and cause-and-effect continuity, testing how earlier changes affect later outcomes. Together, the framework and benchmark connect physical reasoning, spatial edit control, and ",
+      "authors": [
+        "Jeahun Sung",
+        "Seungho Choi",
+        "Taekyung Kim",
+        "Jihyong Oh"
+      ],
+      "published_at": "2026-11-29T00:00:00.000Z"
+    }
+  ],
+  "cards": {
+    "Amazon-FMR/Ergo": "---\nlibrary_name: transformers\nbase_model: Amazon-FMR/Ergo-bf16\nbase_model_relation: quantized\nlicense: other\nlicense_name: amazon-ergo-open-weight-license\nlicense_link: https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md\npipeline_tag: text-generation\nlanguage:\n- en\ntags:\n- conversational\n- moe\n- coding\n---\n\n<h1 align=\"center\">Amazon Ergo</h1>\n\n<p align=\"center\">\n  <a href=\"https://www.aboutamazon.com/amazon-ergo\">Launch Blog</a> |\n  <a href=\"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html\">Try on Amazon Bedrock</a> |\n  <a href=\"https://huggingface.co/Amazon-FMR/Ergo\">MXFP4</a> |\n  <a href=\"https://huggingface.co/Amazon-FMR/Ergo-mxfp8\">MXFP8</a> |\n  <a href=\"https://huggingface.co/Amazon-FMR/Ergo-bf16\">BF16</a> |\n  <a href=\"https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md\">License</a>\n</p>\n\n<p align=\"center\">\n</p>\n\nAmazon Ergo is a frontier open-weights model for software engineering and agentic workflows. Ergo is designed to tackle complex, long-running tasks while being fast and cost efficient. Ergo is a 1.1 trillion parameter mixture-of-experts model with 55 billion active parameters and a 1M-token context window.\n\n\n## Highlights\n\n- **Software engineering:** 74.2% on DeepSWE, 31.5% on FrontierSWE v2, 46.2% on Terminal-Bench 4.0, and 65.4% on FMR-Bench AI SWE, our internal benchmark of real engineering tasks.\n- **Speed:** Over 400 output tokens per second on Amazon Bedrock. Turbo mode reaches 2,200 and is available in limited preview, with pricing to be announced later.\n- **Safety:** Evaluated for release under Amazon's Frontier Model Safety Framework. For more information, refer to the forthcoming Ergo Frontier Model Safety Report.\n\n## Get started\n\n**Amazon Bedrock.** Ergo is available on [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) at $1 per million input tokens, $0.03 per million cached input tokens, and $3 per million output tokens, at over 400 output tokens per second. Zero data retention: Amazon does not store your prompts or outputs, and never uses them to train models. Ergo runs on the AWS Nitro System with zero operator access.\n\n**Your own hardware.** [SGLang](https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo) and [vLLM](https://recipes.vllm.ai/Amazon-FMR/Ergo) support Ergo from day one. For inference or fine-tuning with Hugging Face Transformers, please use the BF16 checkpoint (`Amazon-FMR/Ergo-bf16`).\n\n| Precision | Repository | Download size |\n|---|---|---|\n| MXFP4 | [Amazon-FMR/Ergo](https://huggingface.co/Amazon-FMR/Ergo) | 626 GB |\n| MXFP8 | [Amazon-FMR/Ergo-mxfp8](https://huggingface.co/Amazon-FMR/Ergo-mxfp8) | 1.17 TB |\n| BF16 | [Amazon-FMR/Ergo-bf16](https://huggingface.co/Amazon-FMR/Ergo-bf16) | 2.22 TB |\n\n## Recommended sampling parameters\n\n| Parameter | Value |\n|---|---|\n| `temperature` | 1.0 |\n| `top_p` | 0.99 |\n| `max_tokens` | Up to 131,072 (128K) |\n| Context window | 1,048,576 tokens (1M) |\n\n## Evaluations\n\n<table>\n<thead>\n<tr><th style=\"text-align:left;padding:5px 8px\">Benchmark</th><th style=\"text-align:center;padding:5px 6px;background-color:rgba(37,99,235,0.08);font-size:12px\">Ergo</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Kimi<br>K3.1 Pro</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">GLM<br>5.3</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Mistral<br>Large 4</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Muse Spark<br>Open</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Beam</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Inkling 2<br>Small</th><th style=\"text-align:center;padding:5px 6px;font-size:12px;font-weight:500\">Nemotron 3<br>Ultra</th></tr>\n</thead>\n<tbody>\n<tr><td colspan=\"9\" style=\"padding:5px 8px;background-color:rgba(128,128,128,0.1);font-weight:600\">FMR-Be",
+    "baidu/Unlimited-SVG": "---\npipeline_tag: image-text-to-text\ntags:\n- baidu\n- vision-language\nlicense: mit\nlibrary_name: transformers\n---\n<div align=\"center\">\n\n\n</div>\n\n<hr>\n\n<h1 align=\"center\">Unlimited SVG Works</h1>\n\n<div align=\"center\">\n  <a href=\"https://github.com/baidu/Unlimited-SVG\">\n  </a>\n  <a href=\"https://huggingface.co/baidu/Unlimited-SVG\">\n  </a>\n <a href=\"https://modelscope.cn/models/baidu/Unlimited-SVG\">\n </a> \n  <a href=\"https://Unlimited-SVG.github.io\" target=\"_blank\">\n  </a>\n  <a href=\"https://x.com/Baidu_Inc\" target=\"_blank\">\n  </a>\n</div>\n\n<h3 align=\"center\">Unlimited SVG Works: Trace On — Projection of Visual Worlds into SVG-Anything.</h3>\n\n<div align=\"center\">\n\n\n\n</div>\n\n\n## Release\n- [2026/12/01] 🤝 Thanks to [AK](https://x.com/_akhaliq) and [Hugging Face](https://huggingface.co/) for creating a demo for us. It is now available at [Hugging Face Spaces](https://huggingface.co/spaces/akhaliq/Unlimited-SVG-ZeroGPU).\n- [2026/12/01] 🤝 Thanks to the [ModelScope community](https://github.com/modelscope) for their support. Our model is now available at [ModelScope](https://modelscope.cn/models/baidu/Unlimited-SVG).\n- [2026/12/01] 🚀 We present [Unlimited-SVG](https://github.com/baidu/Unlimited-SVG/), a multimodal model that redraws any image as a structured, editable SVG using just 0.5B activated parameters.\n\n## Overview\n\nGenerating a complete SVG for a complex image often exceeds 10,000 tokens—a long-context regime where large models quickly become slow and prohibitive. Built on DeepSeek-OCR, Unlimited SVG breaks this bottleneck from both ends.\n\nOn the input side, DeepEncoder compresses an entire 2048 × 2048 image into just 1024 vision tokens while preserving fine details such as small text, thin strokes, and exact spatial coordinates—dramatically shrinking the visual prefix before decoding even begins.\n\nOn the decoding side, its mixture-of-experts (MoE) architecture activates only ~0.5B parameters per token. Minimal visual prefix meets sparse active compute: Unlimited SVG sustains real-time generation well past 10,000 tokens—making long-horizon, complex SVG conversion practical on a compact, locally deployable model rather than relying on heavy frontier APIs like GPT-6.2 Astra and Claude Fable 5.2.\n\n## Inference\n\nRun from the repository root on x86-64 Linux with `uv`, a compatible NVIDIA\ndriver, and a free BF16-capable GPU. Use the Hugging Face model `baidu/Unlimited-SVG`, which supports\n2048 × 2048 global inference. Both examples use `ImageOps.pad` to resize\nthe long edge to 2048 pixels while preserving the aspect ratio, then center\nthe image on a gray **2048 × 2048** canvas without tiling. Transparent pixels\nare composited onto white first, so images with alpha do not turn black.\n\n### Temperature\n\nBoth examples run greedily by default (`do_sample=False` in Transformers,\n`temperature=0` in vLLM) for deterministic output. Tune the sampling\ntemperature to the image type:\n\n- **CAD, diagrams, charts, and other images that need exact detail\n  consistency**: keep the temperature low (e.g., `0–0.3`) to preserve\n  precise geometry and text.\n- **Natural scenes and photos**: raise the temperature (e.g., `0.5–0.8`) to\n  avoid repetitive loops and encourage more varied strokes.\n\nTo sample with Transformers, pass `do_sample=True` and a `temperature`\ninstead of the greedy override above; with vLLM, set `temperature` in the\nrequest.\n\n### Transformers\n\nInstall dependencies.\n\n```bash\nuv venv .venv-svg-hf --python 3.12\nuv pip install --python .venv-svg-hf/bin/python \\\n  torch==2.6.0 torchvision==0.21.0 transformers==4.46.3 tokenizers==0.20.3 \\\n  safetensors==0.8.0 pillow==13.0.0 einops==0.8.2 addict==2.4.0 \\\n  easydict==1.14 accelerate==1.16.0 requests==2.34.2 \\\n  huggingface_hub==0.36.0\n```\n\nSave the following code as `infer_hf.py`.\n\n```python\nimport re\nimport sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom xml.etree import ElementTree\n\nimport torch\nfrom PIL import Image, ImageOps\nfrom huggingface_hub import snapshot_download",
+    "thinkingmachines/Inkling-2-Mini": "---\nlicense: apache-2.0\nlicense_link: https://www.apache.org/licenses/LICENSE-2.0\npipeline_tag: image-text-to-text\ntags:\n- conversational\n- image-text-to-text\n- moe\nlibrary_name: transformers\n---\n\n# Inkling 2 Mini\n\n\n<p align=\"center\">\n  <a href=\"https://tinker.thinkingmachines.ai/playground\">Playground</a> |\n  <a href=\"https://github.com/thinking-machines-lab/tinker-cookbook\">Tinker Cookbook</a>\n</p>\n\n## 1. General Information\n\nInkling 2 Mini is a general-purpose multimodal model that accepts text and image inputs and generates text outputs. It is intended for use in English and other languages, and across multiple coding languages. The model is designed to be used by developers building AI-powered applications, including agentic and tool-use systems, coding assistants, chatbots, and retrieval-augmented generation systems, and is suitable for general-purpose conversational use, instruction-following, and other natural language and visual tasks. It is released with open weights to support research, fine-tuning and integration into third-party products by downstream developers.\n\n**Languages:** English, general multilingual support\n\n**Model provider:** Thinking Machines Lab, Inc.\n\n**Date of release:** November 20, 2026\n\n**License:** Apache 2.0\n\n[Model Acceptable Use Policy](https://thinkingmachines.ai/model-acceptable-use-policy/)\n\n## 2. Getting Started\n\nThe weights are available for download through Hugging Face [here](https://huggingface.co/thinkingmachines/Inkling-2-Mini).\n\nDevelopers can also access the model using the Tinker fine-tuning platform, which provides API access.\n\n* For accessing our model via Tinker, you can get started by referring to the Tinker Cookbook [here](https://github.com/thinking-machines-lab/tinker-cookbook), and installing the tml-renderers package [here](https://pypi.org/project/tml-renderers/).\n* Tinker playground also provides inference-only access to the model [here](https://tinker.thinkingmachines.ai/playground).\n\n### Required hardware\n\nThe model is distributed as a single checkpoint of about 20GB, in mixed NVFP4 and MXFP8 precisions.\n\nGiven its small size, it is possible to run this checkpoint on local AI compute for inference. We support:\n\n* 1x NVIDIA DGX Spark\n* Apple silicon devices with 32GB or more memory (MacBooks, Mac minis and Studios)\n* Other GPUs and platforms are possible, with 32GB or more of VRAM recommended\n\n### Required software\n\nInkling 2 Mini supports inference using the following frameworks, along with their dependency libraries:\n\n* [Hugging Face](https://hf.co/blog/inkling2mini)\n* [SGLang](https://docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling-2-Mini)\n* [vLLM](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini)\n* [TokenSpeed](https://lightseek.org/tokenspeed/recipes/models#inkling-2-mini)\n* NVIDIA [NIM](https://catalog.ngc.nvidia.com/orgs/nim/nvidia/resources/inkling-2-mini-recipe) and [Dynamo](https://docs.nvidia.com/dynamo/recipes/inkling-2-mini)\n* [Unsloth](https://unsloth.ai/docs/models/inkling-2-mini), including quantized GGUF versions\n* [llama.cpp](https://github.com/ggml-org/llama.cpp), for [quantized GGUF versions](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF)\n* [Llama App](https://llama.app/)\n\nOn Apple Silicon\n* [Ollama](https://ollama.com/library/inkling-2-mini) and Exo Labs\n\nInkling 2 Mini can also be post-trained with:\n\n* [Miles](https://miles.radixark.com/docs/models/thinkingmachines/inkling-2-mini)\n* [SkyRL](https://docs.skyrl.ai/docs/models/inkling2)\n\n## 3. Model Properties\n\n### Model type\n\nMultimodal autoregressive looped transformer\n\n### Architecture type\n\nA 24-layer decoder-only transformer with sparse Mixture-of-Experts (MoE) feed-forward layers. The middle 12 layers run three times with shared weights, giving 48 layer applications per token from 24 layers of weights. In each layer, each token is routed to 8 of 128 experts. Attention is a hybrid of local and global layers. The model is natively multimodal – images are encoded via ",
+    "nvidia/simready-assets": "---\nlicense: cc-by-4.0\nviewer: false\n---\n\n# Welcome to NVIDIA SimReady Assets\n\nWelcome to NVIDIA's open-source SimReady Assets dataset!\n\n[SimReady Central](https://huggingface.co/spaces/nvidia/simready-central) brings together OEM-curated datasets like this one, helping you discover simulation-ready assets for your projects.\n\nInterested in contributing? Visit [nvidia/simready-central-library](https://huggingface.co/datasets/nvidia/simready-central-library) and request contributor access through the **[Community tab](https://huggingface.co/datasets/nvidia/simready-central-library/discussions)**.",
+    "kandinskylab/Kandinsky-ImageSR-2.0-Demo": "---\ntitle: Kandinsky ImageSR 2.0\nemoji: 🔍\ncolorFrom: green\ncolorTo: blue\nsdk: gradio\nsdk_version: 6.30.0\npython_version: \"3.12\"\napp_file: app.py\nhf_oauth: true\nhf_oauth_scopes:\n  - inference-api\npinned: false\nstartup_duration_timeout: 1h\nsuggested_hardware: zero-a10g\nshort_description: One-step image enhancement and super-resolution\nlicense: mit\ntags:\n  - ml-intern\nmodels:\n  - kandinskylab/Kandinsky-ImageSR-2.0\n---\n\n\n# Kandinsky ImageSR 2.0\n\nA [Gradio Server](https://www.gradio.app/) Studio and Workflow for one-step image enhancement\nand super-resolution, following the Studio + Workflow structure of\n[P-Image-OSS](https://huggingface.co/spaces/PrunaAI/P-Image-OSS).\n\n- **`/` — Studio:** a responsive, mobile-first editor with upload, drag and drop, and clipboard\n  support. Choose ×1 enhancement or ×2/×4 upscaling and Creativity 0–8. The single-canvas\n  before/after slider supports pointer, touch, and keyboard input, with midpoint-anchored pinch\n  zoom, one-finger pan, double-tap zoom/reset, and an eight-result history. Both layers stay\n  aligned while zooming. Use **Inspect details** on the canvas to move the same crop across both images.\n  Five built-in comparisons load instantly, starting with the ×4 botanical print.\n  [Example image credits](assets/examples/credits.md). Slider geometry and gestures are adapted\n  from Gradio 6.32.0's [`ImageSlider`](https://github.com/gradio-app/gradio/tree/gradio%406.32.0/js/imageslider).\n- **`/workflow` — Workflow canvas:** a `gr.Workflow` graph with a reusable\n  `kandinsky_imagesr_enhance` operator. The starter graph runs one pass at ×2 by default.\n  Rewire the nodes or change the graph in `workflow.json`.\n\nChoose ×1 (Enhance) to keep the input resolution, or upscale by ×2 or ×4.\nThe comparison baseline shows the input for ×1 and bicubic interpolation for ×2 and ×4.\nCreativity ranges from 0 to 8, with level 4 as the default at every scale.\nThe ×1 default timestep is 0.05. The demo caps the output at 8192 pixels\non the longest side and resizes oversized inputs before processing.\n\nThe model uses BF16 with baked modulation. The app keeps the original model revision pin and\nrequest-based ZeroGPU duration estimate. Mount the\n`kandinskylab/Kandinsky-ImageSR-2.0` bundle at `/models/kandinsky-imagesr`.\n`ISR_MODEL_PATH` can point to a different local bundle with ×1 support.\nIf the mount has no compatible bundle, the app downloads the model from the Hub.\n`ISR_MODEL_REVISION` selects the download revision, and `ISR_DEVICE` defaults to `cuda`.\n\n[BF16 model](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0)\n· [GGUF Q8_0 for local inference](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-GGUF)\n· [INT8 ConvRot](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-INT8-ConvRot)\n· [GitHub](https://github.com/kandinskylab/kandinsky-image-sr)\n· [ComfyUI node](https://registry.comfy.org/nodes/kandinsky-imagesr)\n\nFor video upscaling, see **Kandinsky 6.0 Video Super-Resolution**.\n[Demo](https://huggingface.co/spaces/kandinskylab/Kandinsky-6.0-VSR-Demo) · [Model](https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers) · [GitHub](https://github.com/kandinskylab/kandinsky-video-sr)\n\nFor ComfyUI, install **Kandinsky ImageSR 2.0** from Manager or run\n`comfy node registry-install kandinsky-imagesr`. [Setup and example workflow](https://github.com/kandinskylab/kandinsky-image-sr/tree/main/comfyui).\n\n## H100 model benchmarks\n\nStandalone pipeline on a 1024 × 1024 input with 25% overlap, compiled DiT\nand VAE decoder, and FlashAttention-3. Measurements used `t = 0.025` at ×1\nand Creativity 4 at ×2 and ×4. Timing is the median of three warmed runs\nbefore PNG export.\n\n| Weights | ×1 | ×2 | ×4 |\n|---|---:|---:|---:|\n| BF16 with baked modulation | 0.172 s | 1.46 s | 4.04 s |\n| GGUF Q8_0 | 0.178 s | 1.52 s | 4.25 s |\n\nIn the same compiled BF16 configuration, a paired 2K → 8K ×4 run took\n19.56 s on one H100 and 11.88 s on two H100s.\n\n## Deploy\n\nDeploy this directory at the Spa",
+    "dlouapre/looped-transformers": "---\ntitle: 'Looped transformers: thinking twice with the same weights'\nshort_description: 'How looped transformers work, tested on tiny models'\nemoji: 📝\ncolorFrom: blue\ncolorTo: indigo\nsdk: docker\npinned: false\nheader: mini\napp_port: 8080\ntags:\n  - research-article-template\nthumbnail: https://dlouapre-looped-transformers.hf.space/thumb.auto.jpg?v=eacc187dc5\n---\n\n# Looped transformers: thinking twice with the same weights\n\nHow Inkling 2 Mini and GLM-5.4 run part of their network several times per token, and what tiny transformers trained from scratch on a chain-following task show about it.\n\nBuilt with the [Research Article Template](https://huggingface.co/spaces/tfrere/research-article-template).\n\n## Quick start\n\n```bash\ncd app\nnpm install\nnpm run dev\n```\n\nVisit `http://localhost:4321` to see the article. See [HOW_TO.md](HOW_TO.md) for all the template features.\n\n## License\n\nCC-BY 4.0",
+    "MiniMaxAI/minimax-h3-image": "---\ntitle: MiniMax-H3-Image\nemoji: 🎨\ncolorFrom: purple\ncolorTo: indigo\nsdk: gradio\nsdk_version: 6.31.0\napp_file: app.py\npython_version: \"3.12\"\nshort_description: Text-to-image and multi-image editing in 6 steps\nstartup_duration_timeout: 1h\n---\n\nMiniMax-H3-Image through the diffusers modular pipeline. The Qwen3-VL text encoder runs\non `multimodalart/minimax-h3-image-encoder`."
+  }
+}
