@@ -12,8 +12,12 @@
     "explicit": false,
     "ownerEmail": "podcaist@example.com"
   },
+  "digest": {
+    "gemini_model": "gemini-3.8-flash",
+    "fallback_model": "gemini-3.5-flash-lite"
+  },
   "tts": {
-    "gemini_model": "gemini-3.1-flash-tts-preview"
+    "gemini_model": "gemini-3.8-flash-tts"
   },
   "hosts": {
     "a": { "name": "Kore", "voice": "Kore" },

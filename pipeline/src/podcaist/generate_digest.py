@@ -22,8 +22,8 @@ class DigestError(RuntimeError):
     pass
 
 
-def build_input(trends: dict[str, Any]) -> str:
-    """Compact the trend archive into the text payload sent to the model."""
+def build_input(trends: dict[str, Any], cards: dict[str, str] | None = None) -> str:
+    """Compact the trend archive and fetched source pages into the payload."""
     lines: list[str] = []
 
     lines.append("TRENDING MODELS (rank order):")
@@ -48,8 +48,17 @@ def build_input(trends: dict[str, Any]) -> str:
             f"{i}. \"{p['title']}\" | upvotes={p['upvotes']}"
             f" | authors={authors} | url={p['url']}"
         )
+
+    source: list[str] = []
+    for repo_id, card in (cards or {}).items():
+        source.append(f"--- PAGE: {repo_id} ---\n{card}\n")
+    for p in trends.get("papers", [])[:3]:
         if p.get("summary"):
-            lines.append(f"   summary: {p['summary'][:400]}")
+            source.append(f"--- PAPER: {p['title']} ---\n{p['summary']}\n")
+    if source:
+        lines.append("")
+        lines.append("SOURCE MATERIAL (fetched pages of the top items):")
+        lines.extend(source)
 
     return "\n".join(lines)
 
@@ -59,13 +68,26 @@ You are the writer of "{podcast_title}", a short daily podcast and blog digest \
 about what is trending on Hugging Face. Two hosts, {host_a} and {host_b}, \
 discuss the day's trends in a warm, nerdy, fast-moving style.
 
-You receive one block of trend data (models, datasets, Spaces, papers). \
-Write the day's content pack.
+You receive one block of trend data and one block of fetched source pages \
+(the READMEs / model cards / abstracts of the top items). Write the day's \
+content pack.
 
 STRICT RULES:
-- Reference ONLY the items in the data. Never invent models, numbers, or claims.
-- Use exact repo IDs (e.g. "Qwen/Qwen3-VL-72B") and mark up links in markdown.
-- No emojis. No clickbait. Confident but honest about uncertainty.
+- Investigate the top items using the SOURCE MATERIAL: what each one actually \
+is, who is behind it, what changed, what the authors claim.
+- Every claim must come from the trend data or the source pages. Never invent \
+facts. If the material is thin, say so honestly instead of guessing.
+- Use exact repo IDs and mark up links in markdown. No emojis. No clickbait. \
+Confident but honest about uncertainty.
+
+INVESTIGATION:
+- For each of the top 3 models and the leading paper, dig into the source \
+page and bring commentary and insight: why it matters, honest caveats, light \
+opinion grounded in the material.
+- Do not recite the data block - the conversation must add what the rundown \
+cannot. Open with the common understanding (or misconception) of a story, \
+bring in what the source page revealed, discuss implications.
+- Datasets and Spaces can get a quick-fire treatment.
 
 DIALOGUE STYLE (applies to the "script" key):
 1. Opening: begin with "Hey everyone, welcome back." and introduce the topic as a deep dive.
@@ -93,10 +115,11 @@ one line each; a short outro inviting listeners back tomorrow. Write for \
 practitioners, not marketers. This is the written companion, not a transcript.
 - "script": array of 16-28 objects {{"speaker": "a"|"b", "line": string}}. A \
 conversation between {host_a} ("a") and {host_b} ("b") following the DIALOGUE \
-STYLE guide above: welcoming deep-dive opening; the top 3-4 items with \
-specifics, a paper if interesting, a quick fire round for the rest; the \
-wrap-up sequence to close. 4-7 minutes when read aloud (~600-950 words total). \
-Each line is 1-4 sentences. No sound effects, no stage directions.
+STYLE guide above: welcoming deep-dive opening; the top 3-4 items investigated \
+from the source material with specifics, a paper if interesting, a quick fire \
+round for the rest; the wrap-up sequence to close. 4-7 minutes when read aloud \
+(~600-950 words total). Each line is 1-4 sentences. No URLs or markdown in \
+script lines (they get read aloud). No sound effects, no stage directions.
 """
 
 
@@ -189,26 +212,42 @@ def _extract_gemini_text(data: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def call_gemini(settings: Settings, user_payload: str) -> str:
-    """Call the Gemini Interactions API and return the text response."""
-    if not settings.gemini_key:
-        raise DigestError("GEMINI_API_KEY is not set")
+def _call_interactions(settings: Settings, model: str, user_payload: str) -> str:
+    """One Interactions call; returns the text response."""
     full_input = build_system_prompt(settings) + "\n\n" + user_payload
     body = {
-        "model": settings.gemini_model,
+        "model": model,
         "input": full_input,
     }
     data = http.json_request(
         f"{GEMINI_BASE}/interactions",
         method="POST",
-        headers={"x-goog-api-key": settings.gemini_key},
+        headers={"x-goog-api-key": settings.gemini_key or ""},
         payload=body,
-        timeout=180,
+        timeout=240,
     )
     text = _extract_gemini_text(data)
     if not text:
-        raise DigestError(f"empty response from Gemini: {json.dumps(data)[:400]}")
+        raise DigestError(f"empty response from Gemini ({model}): {json.dumps(data)[:400]}")
     return text
+
+
+def call_gemini(settings: Settings, user_payload: str) -> str:
+    """Call the Gemini Interactions API; on overload, fall back to the
+    secondary model (validated live: 503/429 are capacity signals, not
+    shape errors)."""
+    if not settings.gemini_key:
+        raise DigestError("GEMINI_API_KEY is not set")
+    try:
+        return _call_interactions(settings, settings.gemini_model, user_payload)
+    except http.HttpError as e:
+        if e.status in (429, 503) and settings.gemini_fallback_model != settings.gemini_model:
+            print(
+                f"warning: {settings.gemini_model} overloaded ({e.status}); "
+                f"falling back to {settings.gemini_fallback_model}"
+            )
+            return _call_interactions(settings, settings.gemini_fallback_model, user_payload)
+        raise
 
 
 def resolve_provider(settings: Settings) -> str:
@@ -371,6 +410,7 @@ def generate_pack(
     stub: bool = False,
     llm_call: Callable[[str], str] | None = None,
     previous: dict[str, Any] | None = None,
+    cards: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Produce the validated content pack for today's trends.
 
@@ -378,7 +418,7 @@ def generate_pack(
     call fails for any reason, falls back to the deterministic templated
     digest so the day still publishes. A missing key is never an error.
     """
-    payload = build_input(trends)
+    payload = build_input(trends, cards=cards)
     provider = resolve_provider(settings)
     use_llm = provider != "templated" and not stub
     if use_llm:

@@ -94,7 +94,7 @@ class GeminiExtractionTest(unittest.TestCase):
     def test_call_gemini_sends_expected_body(self):
         tmp = Path(tempfile.mkdtemp(prefix="podcaist-gemini-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        settings = make_settings(tmp, gemini_key="test-key", gemini_model="gemini-4-hydrogen")
+        settings = make_settings(tmp, gemini_key="test-key", gemini_model="gemini-3.8-flash")
 
         from podcaist import http as http_mod
 
@@ -114,8 +114,57 @@ class GeminiExtractionTest(unittest.TestCase):
         self.assertTrue(captured["url"].endswith("/v1beta/interactions"))
         self.assertEqual(captured["method"], "POST")
         self.assertEqual(captured["headers"]["x-goog-api-key"], "test-key")
-        self.assertEqual(captured["payload"]["model"], "gemini-4-hydrogen")
+        self.assertEqual(captured["payload"]["model"], "gemini-3.8-flash")
         self.assertIn("trend data here", captured["payload"]["input"])
+
+    def test_call_gemini_falls_back_on_overload(self):
+        tmp = Path(tempfile.mkdtemp(prefix="podcaist-gemini-fb-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        settings = make_settings(
+            tmp,
+            gemini_key="test-key",
+            gemini_model="gemini-3.8-flash",
+            gemini_fallback_model="gemini-3.5-flash-lite",
+        )
+
+        from podcaist import http as http_mod
+
+        models_seen = []
+
+        def fake_json_request(url, *, method="GET", headers=None, payload=None, timeout=60, retries=3):
+            models_seen.append(payload["model"])
+            if payload["model"] == "gemini-3.8-flash":
+                raise http_mod.HttpError(503, "high demand", url)
+            return self._response(['{"title": "fallback works"}'])
+
+        with mock.patch.object(http_mod, "json_request", fake_json_request):
+            text = generate_digest.call_gemini(settings, "trend data")
+
+        self.assertIn("fallback works", text)
+        self.assertEqual(models_seen, ["gemini-3.8-flash", "gemini-3.5-flash-lite"])
+
+    def test_call_gemini_does_not_fallback_on_bad_request(self):
+        tmp = Path(tempfile.mkdtemp(prefix="podcaist-gemini-nb-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        settings = make_settings(
+            tmp,
+            gemini_key="test-key",
+            gemini_model="gemini-3.8-flash",
+            gemini_fallback_model="gemini-3.5-flash-lite",
+        )
+
+        from podcaist import http as http_mod
+
+        models_seen = []
+
+        def fake_json_request(url, *, method="GET", headers=None, payload=None, timeout=60, retries=3):
+            models_seen.append(payload["model"])
+            raise http_mod.HttpError(400, "invalid", url)
+
+        with mock.patch.object(http_mod, "json_request", fake_json_request):
+            with self.assertRaises(http_mod.HttpError):
+                generate_digest.call_gemini(settings, "trend data")
+        self.assertEqual(models_seen, ["gemini-3.8-flash"])
 
     def test_call_gemini_requires_key(self):
         tmp = Path(tempfile.mkdtemp(prefix="podcaist-gemini2-"))
@@ -130,26 +179,19 @@ class GeminiTtsTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="podcaist-gtts-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
-    def test_prompt_format(self):
-        settings = make_settings(self.tmp)
-        script = [
-            {"speaker": "a", "line": "Hello"},
-            {"speaker": "b", "line": "Hi there"},
-        ]
-        prompt = synthesize_audio._gemini_tts_prompt(settings, script)
-        self.assertIn("Aria: Hello", prompt)
-        self.assertIn("Miles: Hi there", prompt)
-        self.assertIn("TTS the following conversation", prompt)
-
     def test_request_body_shape(self):
         settings = make_settings(
             self.tmp,
             gemini_key="k",
-            tts_gemini_model="gemini-3.1-flash-tts-preview",
+            tts_gemini_model="gemini-3.8-flash-tts",
         )
+        script = [
+            {"speaker": "a", "line": "Hey everyone, welcome back."},
+            {"speaker": "b", "line": "Great to be here."},
+            {"speaker": "a", "line": "Let's dig in."},
+        ]
         captured = {}
 
-        # direct body-shape check via monkeypatched http
         from podcaist import http as http_mod
 
         def fake_json_request(url, *, method="GET", headers=None, payload=None, timeout=60, retries=3):
@@ -165,17 +207,25 @@ class GeminiTtsTest(unittest.TestCase):
             }
 
         with mock.patch.object(http_mod, "json_request", fake_json_request):
-            pcm, rate = synthesize_audio._gemini_speech_request(settings, "the prompt")
+            pcm, rate = synthesize_audio._gemini_speech_request(settings, script)
 
         self.assertEqual(pcm, b"\x01\x02")
         self.assertEqual(rate, 16000)
-        self.assertTrue(captured["url"].endswith("/models/gemini-3.1-flash-tts-preview:generateContent"))
+        self.assertTrue(captured["url"].endswith("/models/gemini-3.8-flash-tts:generateContent"))
         body = captured["payload"]
+        # validated shape: ONE contents entry, one part per line, each tagged
+        self.assertEqual(len(body["contents"]), 1)
+        parts = body["contents"][0]["parts"]
+        self.assertEqual(len(parts), 3)
+        self.assertEqual([p["text"] for p in parts], [t["line"] for t in script])
+        self.assertEqual(
+            [p["speech_metadata"]["speaker"] for p in parts],
+            ["Aria", "Miles", "Aria"],
+        )
         gen = body["generationConfig"]
         self.assertEqual(gen["responseModalities"], ["AUDIO"])
         speakers = gen["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]
         self.assertEqual([s["speaker"] for s in speakers], ["Aria", "Miles"])
-        # voice names come from hosts[].voice now
         self.assertEqual(
             [s["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] for s in speakers],
             ["v-a", "v-b"],
@@ -199,7 +249,9 @@ class GeminiTtsTest(unittest.TestCase):
 
         with mock.patch.object(http_mod, "json_request", lambda *a, **k: {"candidates": []}):
             with self.assertRaises(synthesize_audio.AudioError):
-                synthesize_audio._gemini_speech_request(settings, "p")
+                synthesize_audio._gemini_speech_request(
+                    settings, [{"speaker": "a", "line": "x"}]
+                )
 
     @unittest.skipUnless(FFMPEG, "ffmpeg not available")
     def test_pcm_to_mp3_encoding(self):

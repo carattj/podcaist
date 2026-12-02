@@ -14,7 +14,8 @@ a deterministic templated digest; nothing else in the pipeline changes.
 ```
 cron (Mon-Fri 07:30 UTC)            GitHub Actions
   └─ pipeline/ (Python)
-       fetch HF trends ─► Gemini digest ─► post + episode + feeds ─► commit
+       fetch HF trends ─► fetch top READMEs ─► Gemini digest ─►
+       post + episode + feeds ─► commit
   └─ site/ (Astro) build ─► GitHub Pages
 ```
 
@@ -28,7 +29,14 @@ cron (Mon-Fri 07:30 UTC)            GitHub Actions
 | Gemini TTS fails | Warning + post publishes without the episode |
 
 The TTS model and voice names live in `site.config.json` (`tts.gemini_model`
-and `hosts.*.voice`).
+and `hosts.*.voice`). The digest chain is `gemini-3.8-flash` with an automatic
+`gemini-3.5-flash-lite` fallback on 503/429 overload (`digest.*` in
+`site.config.json`, env-overridable).
+
+The digest is a two-step investigation: the pipeline fetches the READMEs of
+the day's top models, datasets and Spaces (`investigate.py`), then feeds them
+plus the paper abstracts to the digest model as source material - so the
+episode talks about what the repos actually say, not just trend stats.
 
 ## Repository layout
 
@@ -102,7 +110,8 @@ checks the plumbing offline.
 | Variable | Used by | Required |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Gemini digest (falls back to templated without it) | **yes - the only key** |
-| `PODCAIST_GEMINI_MODEL` | digest | no (default `gemini-4-hydrogen`) |
+| `PODCAIST_GEMINI_MODEL` | digest model | no (default `gemini-3.8-flash`) |
+| `PODCAIST_GEMINI_FALLBACK` | digest fallback on 503/429 | no (default `gemini-3.5-flash-lite`) |
 | `PODCAIST_ROOT` | local test rigs | no |
 
 ## Design notes

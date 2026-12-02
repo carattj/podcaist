@@ -47,6 +47,24 @@ class BuildInputTest(unittest.TestCase):
         self.assertIn("s/s", text)
         self.assertIn("P", text)
         self.assertIn("TRENDING MODELS", text)
+        # paper abstracts are source material even without fetched cards
+        self.assertIn("SOURCE MATERIAL", text)
+        self.assertIn("--- PAPER: P ---", text)
+
+    def test_source_material_section(self):
+        trends = {
+            "models": [{"id": "m/m", "likes": 1, "downloads": 1, "pipeline_tag": None, "url": "u"}],
+            "datasets": [], "spaces": [],
+            "papers": [{"id": "1", "title": "Paper One", "upvotes": 2, "authors": [], "url": "u",
+                        "summary": "The paper's abstract text."}],
+        }
+        cards = {"m/m": "# m/m model card\n\nIt does reasoning."}
+        text = generate_digest.build_input(trends, cards=cards)
+        self.assertIn("SOURCE MATERIAL", text)
+        self.assertIn("--- PAGE: m/m ---", text)
+        self.assertIn("It does reasoning.", text)
+        self.assertIn("--- PAPER: Paper One ---", text)
+        self.assertIn("The paper's abstract text.", text)
 
 
 class SystemPromptTest(unittest.TestCase):
@@ -64,6 +82,14 @@ class SystemPromptTest(unittest.TestCase):
             "Miles",
         ):
             self.assertIn(marker, prompt, f"prompt missing: {marker!r}")
+
+    def test_investigation_wording_no_google(self):
+        prompt = generate_digest.build_system_prompt(make_settings())
+        self.assertIn("INVESTIGATION", prompt)
+        self.assertIn("SOURCE MATERIAL", prompt)
+        self.assertIn("Do not recite the data block", prompt)
+        self.assertNotIn("Google", prompt)
+        self.assertIn("No URLs or markdown in script lines", prompt)
 
     def test_script_contract_targets_rich_dialogue(self):
         prompt = generate_digest.build_system_prompt(make_settings())

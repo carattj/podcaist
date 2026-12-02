@@ -159,6 +159,51 @@ class ConfigTest(unittest.TestCase):
         with self.assertRaises(config.ConfigError):
             config.load(root=tmp)
 
+    def test_digest_model_precedence(self):
+        def make_config(tmp: Path, body: dict) -> None:
+            site = tmp / "site"
+            site.mkdir(parents=True, exist_ok=True)
+            base = json.loads(json.dumps(SITE_CONFIG))
+            base.update(body)
+            (site / "site.config.json").write_text(json.dumps(base))
+
+        old = {
+            k: os.environ.get(k)
+            for k in ("PODCAIST_ROOT", "PODCAIST_GEMINI_MODEL", "PODCAIST_GEMINI_FALLBACK")
+        }
+        os.environ.pop("PODCAIST_GEMINI_MODEL", None)
+        os.environ.pop("PODCAIST_GEMINI_FALLBACK", None)
+        try:
+            tmp = Path(tempfile.mkdtemp(prefix="podcaist-cfg3-"))
+            self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+            make_config(tmp, {"digest": {"gemini_model": "file-model", "fallback_model": "file-fallback"}})
+            os.environ["PODCAIST_ROOT"] = str(tmp)
+            settings = config.load()
+            self.assertEqual(settings.gemini_model, "file-model")
+            self.assertEqual(settings.gemini_fallback_model, "file-fallback")
+
+            os.environ["PODCAIST_GEMINI_MODEL"] = "env-model"
+            settings = config.load()
+            self.assertEqual(settings.gemini_model, "env-model")
+            self.assertEqual(settings.gemini_fallback_model, "file-fallback")
+
+            os.environ.pop("PODCAIST_ROOT", None)
+            tmp2 = Path(tempfile.mkdtemp(prefix="podcaist-cfg4-"))
+            self.addCleanup(shutil.rmtree, tmp2, ignore_errors=True)
+            make_config(tmp2, {})  # no digest section -> defaults
+            os.environ["PODCAIST_ROOT"] = str(tmp2)
+            os.environ.pop("PODCAIST_GEMINI_MODEL", None)
+            settings = config.load()
+            self.assertEqual(settings.gemini_model, "gemini-3.8-flash")
+            self.assertEqual(settings.gemini_fallback_model, "gemini-3.5-flash-lite")
+            self.assertEqual(settings.tts_gemini_model, "gemini-3.8-flash-tts")
+        finally:
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
 
 class LiteModeTest(unittest.TestCase):
     """Lite deployment: no LLM key, podcast disabled - post + blog feed only."""

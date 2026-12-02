@@ -111,8 +111,18 @@ def cmd_generate(settings: Settings, args: argparse.Namespace) -> int:
     print(f"trends fetched: {len(trends['models'])} models, {len(trends['datasets'])} datasets, "
           f"{len(trends['spaces'])} spaces, {len(trends['papers'])} papers")
 
+    cards: dict[str, str] = {}
+    if not args.dry_run and settings.gemini_key:
+        from . import investigate
+
+        try:
+            cards, _skipped = investigate.fetch_cards(settings, trends)
+        except Exception as e:
+            print(f"warning: investigation fetch failed ({type(e).__name__}: {e}); continuing without source pages")
+    trends["cards"] = cards
+
     previous = _load_previous_trends(settings, day)
-    pack = generate_digest.generate_pack(settings, trends, stub=args.dry_run, previous=previous)
+    pack = generate_digest.generate_pack(settings, trends, stub=args.dry_run, previous=previous, cards=cards)
     provider = generate_digest.resolve_provider(settings) if not args.dry_run else "templated"
     print(f"digest: {provider}")
 

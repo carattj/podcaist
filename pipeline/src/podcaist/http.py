@@ -67,3 +67,24 @@ def json_request(
             last_error = e
         time.sleep(2**attempt)
     raise last_error  # type: ignore[misc]
+
+
+def get_text(
+    url: str,
+    *,
+    timeout: int = 30,
+    retries: int = 2,
+) -> str:
+    """GET plain text (READMEs, pages) with a simple retry on network errors."""
+    last_error: Exception | None = None
+    for attempt in range(max(1, retries)):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            raise  # 404 and friends are not retryable here
+        except (urllib.error.URLError, TimeoutError) as e:
+            last_error = e
+            time.sleep(1 + attempt)
+    raise last_error  # type: ignore[misc]

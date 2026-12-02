@@ -143,22 +143,19 @@ def _concat(ffmpeg_bin: str, chunks: list[Path], out: Path, title: str, artist: 
         list_path.unlink(missing_ok=True)
 
 
-def _gemini_tts_prompt(settings: Settings, script: list[dict[str, Any]]) -> str:
-    lines = [
-        f"{settings.host_a if t['speaker'] == 'a' else settings.host_b}: {t['line']}"
-        for t in script
-    ]
-    return (
-        "TTS the following conversation between two podcast hosts, "
-        f"{settings.host_a} and {settings.host_b}, as natural spoken audio:\n\n"
-        + "\n".join(lines)
-    )
+def _gemini_speech_request(settings: Settings, script: list[dict[str, Any]]) -> tuple[bytes, int]:
+    """One multi-speaker TTS call; returns (pcm_bytes, sample_rate).
 
-
-def _gemini_speech_request(settings: Settings, prompt: str) -> tuple[bytes, int]:
-    """One multi-speaker TTS call; returns (pcm_bytes, sample_rate)."""
+    Validated live shape: a single ``contents`` entry whose parts carry one
+    ``speech_metadata.speaker`` tag per dialogue line (multiple contents
+    entries read as multiturn chat and are rejected).
+    """
+    parts = []
+    for turn in script:
+        speaker = settings.host_a if turn["speaker"] == "a" else settings.host_b
+        parts.append({"text": turn["line"], "speech_metadata": {"speaker": speaker}})
     body = {
-        "contents": [{"parts": [{"text": prompt}]}],
+        "contents": [{"parts": parts}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -186,7 +183,7 @@ def _gemini_speech_request(settings: Settings, prompt: str) -> tuple[bytes, int]
         method="POST",
         headers={"x-goog-api-key": settings.gemini_key or ""},
         payload=body,
-        timeout=300,
+        timeout=420,
     )
     inline: dict[str, Any] | None = None
     for candidate in data.get("candidates") or []:
@@ -235,12 +232,11 @@ def _gemini_synth(
     title: str,
 ) -> dict[str, Any]:
     if not settings.gemini_key:
-        raise AudioError('tts engine "gemini" selected but GEMINI_API_KEY is not set')
-    prompt = _gemini_tts_prompt(settings, script)
+        raise AudioError("GEMINI_API_KEY is not set - Gemini TTS cannot run")
     last_error: Exception | None = None
     for attempt in range(1, SYNTH_ATTEMPTS + 1):
         try:
-            pcm, rate = _gemini_speech_request(settings, prompt)
+            pcm, rate = _gemini_speech_request(settings, script)
             _encode_pcm(settings, pcm, rate, out_path, title)
             duration = probe_duration(settings.ffprobe_bin, out_path)
             return {"file": out_path, "bytes": out_path.stat().st_size, "duration": duration}

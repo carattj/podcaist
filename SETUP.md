@@ -64,7 +64,10 @@ warning) - a day is never lost to a hiccup.
   `YOUR-USERNAME.github.io` for a subdomain, then update `siteUrl`.
 - **Cadence**: edit the cron in `.github/workflows/daily.yml`
   (e.g. `30 7 * * *` for 7 days/week).
-- **Digest model**: set `PODCAIST_GEMINI_MODEL` (default `gemini-4-hydrogen`).
+- **Digest model**: set `PODCAIST_GEMINI_MODEL` (default `gemini-3.8-flash`);
+  on 503/429 overload it retries with `PODCAIST_GEMINI_FALLBACK`
+  (default `gemini-3.5-flash-lite`). Both also settable in `site.config.json`
+  under `"digest"`.
 - **Podcast RSS**: `podcast.xml` is served by your site for any RSS reader;
   submitting to directories (Spotify/Apple) is possible later - the feed is
   already valid for it - but nothing in this project submits anywhere.

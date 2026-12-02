@@ -53,8 +53,9 @@ class Settings:
     paths: Paths
     gemini_key: str | None = field(default=None, repr=False)
     podcast_enabled: bool = True
-    gemini_model: str = "gemini-4-hydrogen"
-    tts_gemini_model: str = "gemini-3.1-flash-tts-preview"
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    tts_gemini_model: str = "gemini-3.8-flash-tts"
     ffmpeg_bin: str = "ffmpeg"
     ffprobe_bin: str = "ffprobe"
     hf_api_base: str = "https://huggingface.co/api"
@@ -94,6 +95,7 @@ def load(root: Path | None = None) -> Settings:
     podcast = raw.get("podcast", {})
     hosts = raw.get("hosts", {})
     tts = raw.get("tts", {})
+    digest = raw.get("digest", {})
 
     def env(name: str) -> str | None:
         value = os.environ.get(name)
@@ -114,8 +116,11 @@ def load(root: Path | None = None) -> Settings:
         hosts=hosts,
         paths=paths,
         gemini_key=env("GEMINI_API_KEY"),
-        gemini_model=os.environ.get("PODCAIST_GEMINI_MODEL", "gemini-4-hydrogen"),
-        tts_gemini_model=str(tts.get("gemini_model", "gemini-3.1-flash-tts-preview")),
+        gemini_model=os.environ.get("PODCAIST_GEMINI_MODEL")
+        or str(digest.get("gemini_model", "gemini-3.8-flash")),
+        gemini_fallback_model=os.environ.get("PODCAIST_GEMINI_FALLBACK")
+        or str(digest.get("fallback_model", "gemini-3.5-flash-lite")),
+        tts_gemini_model=str(tts.get("gemini_model", "gemini-3.8-flash-tts")),
         ffmpeg_bin=os.environ.get("FFMPEG_BIN", "ffmpeg"),
         ffprobe_bin=os.environ.get("FFPROBE_BIN", "ffprobe"),
         hf_api_base=os.environ.get("PODCAIST_HF_API_BASE", "https://huggingface.co/api"),

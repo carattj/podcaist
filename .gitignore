@@ -17,6 +17,7 @@ pipeline/tmp/
 # Misc
 .DS_Store
 *.log
+logs.txt
 .env
 
 # Local reference docs (saved Google AI Studio pages)
