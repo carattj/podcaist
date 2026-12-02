@@ -6,6 +6,13 @@
     <description>Every weekday: what is trending on Hugging Face - models, datasets, Spaces and papers - in a 5 minute two-host conversation.</description>
     <atom:link rel="self" type="application/rss+xml" href="https://carattj.github.io/podcaist/blog.xml"/>
     <item>
+      <title>HF daily trends: Ergo leads</title>
+      <link>https://carattj.github.io/podcaist/posts/2026-12-02-hf-daily-trends-ergo-leads</link>
+      <guid>https://carattj.github.io/podcaist/posts/2026-12-02-hf-daily-trends-ergo-leads</guid>
+      <pubDate>Wed, 02 Dec 2026 16:18:34 GMT</pubDate>
+      <description>10 trending models led by Ergo, plus 5 datasets, 5 Spaces and 5 daily papers - the ranked rundown.</description>
+    </item>
+    <item>
       <title>HF daily trends: Inkling-2-Mini leads</title>
       <link>https://carattj.github.io/podcaist/posts/2026-12-01-hf-daily-trends-inkling-2-mini</link>
       <guid>https://carattj.github.io/podcaist/posts/2026-12-01-hf-daily-trends-inkling-2-mini</guid>
