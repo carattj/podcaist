@@ -41,15 +41,20 @@ jobs:
         id: gen
         run: uv run --project pipeline podcaist generate
 
-      - name: Commit generated content
-        if: steps.gen.outputs.episode != ''
+      - name: Commit and push episode
         run: |
           git config user.name "podcaist-bot"
           git config user.email "actions@github.com"
-          git pull --rebase origin main
+          
           git add site/src/content/posts site/public/audio site/public/episodes site/public/blog.xml pipeline/data
-          git commit -m "episode ${{ steps.gen.outputs.episode }} [skip ci]"
-          git push
+          
+          if ! git diff --staged --quiet; then
+            git commit -m "episode $(date +%Y-%m-%d) [skip ci]"
+            git pull --rebase origin main
+            git push
+          else
+            echo "No edit to be committed."
+          fi
 
   deploy:
     name: Build & deploy site
