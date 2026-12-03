@@ -2,8 +2,7 @@ name: daily
 
 on:
   schedule:
-    # Mon-Fri 07:30 UTC - weekdays only by design
-    - cron: "30 7 * * 1-5"
+    - cron: '5 10 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -49,7 +48,7 @@ jobs:
           git add site/src/content/posts site/public/audio site/public/episodes site/public/blog.xml pipeline/data
           
           if ! git diff --staged --quiet; then
-            git commit -m "episode $(date +%Y-%m-%d) [skip ci]"
+            git commit -m 'episode $(date +%Y-%m-%d) [skip ci]''
             git pull --rebase origin main
             git push
           else
